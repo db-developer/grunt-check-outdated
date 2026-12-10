@@ -58,6 +58,11 @@ All notable changes to this project will be documented in this file.
   with it; version 1.x wrote no files, so `docs/` was out of date (#12)
 - Sorted the main navigation lines in `README.md`, `CHANGELOG.md` and
   `AI.md` alphabetically, `[API]` included (#14)
+- ESLint lints the whole code base (`Gruntfile.js`, `.config/`, `src/`), not
+  only `src/lib/`, with separate config sections for production code
+  (`src/lib/`, `src/tasks/`; Node.js globals only), tests (mocha globals) and
+  tool configuration; `ignores` is a global ignore now. Fixed the findings: an
+  octal literal in `.config/grunt/mkdir.js`, unused bindings in the tests (#2)
 
 ### Fixed
 
