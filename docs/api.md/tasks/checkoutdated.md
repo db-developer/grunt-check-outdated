@@ -9,6 +9,7 @@
     * [.spawnAsync(grunt, config)](#module_grunt-check-outdated/tasks/checkoutdated.spawnAsync) ⇒ <code>Promise.&lt;Object&gt;</code>
     * [.execute(grunt, task, obj)](#module_grunt-check-outdated/tasks/checkoutdated.execute)
     * [.runTask()](#module_grunt-check-outdated/tasks/checkoutdated.runTask) ⇒ <code>Promise</code>
+    * [.createTaskFunction(grunt, [run])](#module_grunt-check-outdated/tasks/checkoutdated.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](#module_grunt-check-outdated/tasks/checkoutdated.registerMultiTask)
 
 
@@ -48,10 +49,27 @@
 
 **Returns**: <code>Promise</code> - ... required by callee to terminate async call (on "then")  
 
+<br><a name="module_grunt-check-outdated/tasks/checkoutdated.createTaskFunction"></a>
+
+### grunt-check-outdated/tasks/checkoutdated.createTaskFunction(grunt, [run]) ⇒ <code>function</code>
+> Creates the function Grunt calls when the 'check_outdated' task runs.> >  Grunt ignores a Promise returned by a task function. The created>  function therefore marks itself as asynchronous with `this.async()`>  and finishes the task only after `run` has settled: with `done()` if>  it resolves, with `done( false )` after logging the error if it>  rejects or throws.
+
+**Returns**: <code>function</code> - the task function; Grunt calls it with the task as `this`.  
+**Throws**:
+
+- <code>TypeError</code> if `grunt` is missing.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| grunt | <code>grunt</code> | the runtime 'instance' of grunt, passed to `run`. |
+| [run] | <code>function</code> | runs the task and returns a Promise; defaults to `runTask`. |
+
+
 <br><a name="module_grunt-check-outdated/tasks/checkoutdated.registerMultiTask"></a>
 
 ### grunt-check-outdated/tasks/checkoutdated.registerMultiTask(grunt)
-> Registers the 'check_outdated' multitask.> >  Note:>  - Any errors thrown in lower-level functions (e.g., `execute`, `toArgs`, `spawnAsync`)>    will automatically reject the returned Promise.>  - Rejected Promises are handled by logging the error and calling `done(false)` to fail>    the task.*
+> Registers the 'check_outdated' multitask.> >  Note:>  - The task function comes from `createTaskFunction`.>  - Any errors thrown in lower-level functions (e.g., `execute`, `toArgs`, `spawnAsync`)>    reject the run; the error is logged and `done(false)` fails the task.
 
 
 | Param | Type |

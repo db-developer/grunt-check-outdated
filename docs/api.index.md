@@ -21,4 +21,5 @@
     * [.spawnAsync(grunt, config)](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.spawnAsync) ⇒ <code>Promise.&lt;Object&gt;</code>
     * [.execute(grunt, task, obj)](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.execute)
     * [.runTask()](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.runTask) ⇒ <code>Promise</code>
+    * [.createTaskFunction(grunt, [run])](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.registerMultiTask)

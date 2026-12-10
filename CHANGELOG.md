@@ -54,6 +54,8 @@ All notable changes to this project will be documented in this file.
   `.gitlab/workflows/ci.yml` and set its image to `node:24-alpine`
 - The task function is created by `createTaskFunction` and covered by tests;
   it is no longer excluded from coverage (#8)
+- Updated `grunt-jsdoc2md` to 2.0.0 and regenerated the API documentation
+  with it; version 1.x wrote no files, so `docs/` was out of date (#12)
 
 ### Fixed
 
