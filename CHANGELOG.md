@@ -68,6 +68,9 @@ All notable changes to this project will be documented in this file.
   instead of running check-outdated for real; they no longer depend on the
   network or the registry, and the coverage of `tasks/checkoutdated.js` is
   back at 100 % (#7)
+- ESLint parses the CommonJS sources as `commonjs` instead of `module`:
+  `ecmaVersion` and `sourceType` moved from `parserOptions` to
+  `languageOptions`, where ESLint's flat config reads them (#3)
 
 ## [1.3.0] - 2026-01-22
 
