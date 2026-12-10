@@ -105,6 +105,7 @@ module.exports = function ( grunt, options ) {
                                                 //  check-outdated 3 rejects duplicated arguments: do not repeat
                                                 //  flags this plugin sets (e.g. --columns, which is always set)
           // depth:             false,          //  --depth <n> Max depth for checking dependency tree
+                                                //  (0 included; false, undefined and null: no --depth)
           // global:            false,          //  --global Check packages in the global install prefix
           // preferwanted:      false           //  --prefer-wanted Compare the current version to the wanted
                                                 //  version, instead of the latest version
