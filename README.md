@@ -62,6 +62,11 @@ Alternatively, the code can of course be integrated into the 'Gruntfile.js' file
 For a better understanding of 'checkoutdated' options, pls. visit
 [check-outdated](https://www.npmjs.com/package/check-outdated)  
 
+Since version 2.0.0 this plugin runs check-outdated 3, which also checks
+the version pins in the "overrides" (npm) and "resolutions" (Yarn) fields
+of package.json. To turn this off, add `--ignore-resolution-dependencies`
+to `checkoutdated.opts`.
+
 Options hidden by a comment show default values.
 
 ```javascript
@@ -96,7 +101,9 @@ module.exports = function ( grunt, options ) {
           // opts:              {Array<string>} //  grunt-plugin specific: In case check-outdated is newer than
                                                 //  grunt-check-outdated, you may manually add new options to this
                                                 //  array. The arrays contents are appended to the end of the call,
-                                                //  created by this plugin (which can be verified using --dryrun)
+                                                //  created by this plugin (which can be verified using --dryrun).
+                                                //  check-outdated 3 rejects duplicated arguments: do not repeat
+                                                //  flags this plugin sets (e.g. --columns, which is always set)
           // depth:             false,          //  --depth <n> Max depth for checking dependency tree
           // global:            false,          //  --global Check packages in the global install prefix
           // preferwanted:      false           //  --prefer-wanted Compare the current version to the wanted
