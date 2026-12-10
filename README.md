@@ -1,31 +1,30 @@
-[![npm version](https://img.shields.io/npm/v/grunt-check-outdated?color=blue)](https://www.npmjs.com/package/grunt-check-outdated)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![jsdoc](https://img.shields.io/static/v1?label=jsdoc&message=%20api%20&color=blue)](https://jsdoc.app/)
-[![Built with Grunt](https://cdn.gruntjs.com/builtwith.svg)](https://gruntjs.com/)
-[![dependencies](https://img.shields.io/librariesio/release/npm/grunt-check-outdated)](https://libraries.io/)
-![Build & Test](https://github.com/db-developer/grunt-check-outdated/actions/workflows/ci.yml/badge.svg)
-[![codecov](https://codecov.io/gh/db-developer/grunt-check-outdated/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/grunt-check-outdated)
-
-[BOTTOM](#usage) [AI](AI.md) [CHANGELOG](CHANGELOG.md) [LICENSE](LICENSE)
-
-# grunt-check-outdated
+# grunt-check-outdated #
 
 check for outdated dependencies  
 This plugin is a grunt wrapper for [check-outdated](https://www.npmjs.com/package/check-outdated)
 
+[![npm version](https://img.shields.io/npm/v/grunt-check-outdated?color=blue)](https://www.npmjs.com/package/grunt-check-outdated)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![jsdoc](https://img.shields.io/static/v1?label=jsdoc&message=%20api%20&color=blue)](https://jsdoc.app/)
+[![Built with Grunt](https://cdn.gruntjs.com/builtwith.svg)](https://gruntjs.com/)
+![Build & Test](https://github.com/db-developer/grunt-check-outdated/actions/workflows/ci.yml/badge.svg)
+[![codecov](https://codecov.io/gh/db-developer/grunt-check-outdated/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/grunt-check-outdated)
+
+[\[BOTTOM\]](#usage) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[API\]](docs/api.index.md)
+
 ## content ##
 
-* Usage (see further down this page)
-  * [Getting started guide](#getting-started)
-  * [Usage and examples](#usage)
+- Usage (see further down this page)
+  - [Getting started guide](#getting-started)
+  - [Usage and examples](#usage)
 
-* Developers
-  * [Testing grunt-check-outdated](docs/grunt.md#testing)
-  * [Code coverage of tests for grunt-check-outdated](docs/grunt.md#code-coverage)
-  * [Build grunt-check-outdated from scratch](docs/grunt.md#building)
-  * [NPM integration of grunt-check-outdated](docs/grunt.md#npm_integration)
-  * [Frameworks used for testing, building, etc.](docs/frameworks.md)
-  * [API of package grunt-check-outdated](docs/api.index.md)
+- Developers
+  - [Testing grunt-check-outdated](docs/grunt.md#testing)
+  - [Code coverage of tests for grunt-check-outdated](docs/grunt.md#code-coverage)
+  - [Build grunt-check-outdated from scratch](docs/grunt.md#building)
+  - [NPM integration of grunt-check-outdated](docs/grunt.md#npm_integration)
+  - [Frameworks used for testing, building, etc.](docs/frameworks.md)
+  - [API of package grunt-check-outdated](docs/api.index.md)
 
 [Changelog](CHANGELOG.md)
 
@@ -51,7 +50,7 @@ Of cause, the task can be integrated into any complex build process.
 ## usage ##
 
 The following examples assume that the grunt plugin 'load-grunt-config' is used.
-Alternatively, the code can of course be integrated into the 'gruntfile.js' file.  
+Alternatively, the code can of course be integrated into the 'Gruntfile.js' file.  
 
 For a better understanding of 'checkoutdated' options, pls. visit
 [check-outdated](https://www.npmjs.com/package/check-outdated)  
@@ -98,4 +97,6 @@ module.exports = function ( grunt, options ) {
 };
 ```
 
-[TOP](#grunt-check-outdated) [AI](AI.md) [CHANGELOG](CHANGELOG.md) [LICENSE](LICENSE)
+[\[TOP\]](#grunt-check-outdated) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[API\]](docs/api.index.md)
+
+<!-- markdownlint-configure-file { "MD033": { "allowed_elements": [ "code" ] } } -->

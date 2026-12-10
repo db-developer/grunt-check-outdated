@@ -12,6 +12,7 @@ module.exports = {
   CALL_NPM: "call_npm",
   CLEAN:    "clean",
   CONF:     "conf",
+  CONFIG:   "config",
   COPY:     "copy",
   COVERAGE: "coverage",
   DEFAULT:  "default",

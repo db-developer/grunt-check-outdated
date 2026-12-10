@@ -38,9 +38,5 @@ Code coverage. [See code coverage for mocha](https://istanbul.js.org/docs/tutori
 ### [rollup.js](https://rollupjs.org/) ###
 Part of the plugins build process, used for code bundling.
 
-### [webpack.js](https://webpack.js.org/) ###
-Alternative code bundler. Feel free to switcg the build process, if you prefer webpack.  
-Be aware, this might need adjustments or fixes. It has not been tested for a while :)
-
 ### [source-map-support](https://www.npmjs.com/package/source-map-support) ###
 This module provides source map support for stack traces in node via the V8 stack trace API.
