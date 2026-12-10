@@ -18,8 +18,7 @@ module.exports = function ( grunt, options ) {
         checkoutdated: {
           ignore: {
             prereleases:      false,
-            devdependencies:  false,
-            packages:         [ "webpack" ]
+            devdependencies:  false
           },
           columns:            [ "name" , "current", "wanted", "latest" ],
           depth:              false,
