@@ -66,6 +66,9 @@ All notable changes to this project will be documented in this file.
 - Moved the tests from `src/test/any/` to `src/test/lib/`, as in
   `grunt-nyc-mocha` (#5)
 - Adapted `AGENTS.md` to this plugin and added it to the repository (#5)
+- `copy:test` copies optional test input files from `src/test/templates/`
+  instead of `src/test/template/`, as in the project structure conventions
+  (#20)
 
 ### Fixed
 
