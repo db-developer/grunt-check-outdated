@@ -24,6 +24,9 @@ All notable changes to this project will be documented in this file.
 
 - Added AI.md to document the use of AI in the development of this project.
 - Added links to AI.md, CHANGELOG.md and LICENSE.md for better navigation and documentation.
+- `README.md` states the requirements (Node.js 24 or later, Grunt 1.x) and
+  documents the versioning policy in a section "versioning": the public
+  interface of the plugin and which changes are major, minor or patch (#22)
 
 ### Changed
 
@@ -82,6 +85,9 @@ All notable changes to this project will be documented in this file.
 - ESLint parses the CommonJS sources as `commonjs` instead of `module`:
   `ecmaVersion` and `sourceType` moved from `parserOptions` to
   `languageOptions`, where ESLint's flat config reads them (#3)
+- `README.md` documents the node options as `node.options`, which the task
+  reads, instead of `node.opts`, and documents the options
+  `checkoutdated.exec` and `checkoutdated.preferwanted` (#22)
 
 ## [1.3.0] - 2026-01-22
 

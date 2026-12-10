@@ -10,13 +10,15 @@ This plugin is a grunt wrapper for [check-outdated](https://www.npmjs.com/packag
 ![Build & Test](https://github.com/db-developer/grunt-check-outdated/actions/workflows/ci.yml/badge.svg)
 [![codecov](https://codecov.io/gh/db-developer/grunt-check-outdated/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/grunt-check-outdated)
 
-[\[BOTTOM\]](#usage) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
+[\[BOTTOM\]](#versioning) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
 ## content ##
 
 - Usage (see further down this page)
+  - [Requirements](#requirements)
   - [Getting started guide](#getting-started)
   - [Usage and examples](#usage)
+  - [Versioning](#versioning)
 
 - Developers
   - [Testing grunt-check-outdated](docs/grunt.md#testing)
@@ -27,6 +29,11 @@ This plugin is a grunt wrapper for [check-outdated](https://www.npmjs.com/packag
   - [API of package grunt-check-outdated](docs/api.index.md)
 
 [Changelog](CHANGELOG.md)
+
+## requirements ##
+
+- Node.js \>= 24
+- Grunt 1.x
 
 ## getting started ##
 
@@ -68,9 +75,11 @@ module.exports = function ( grunt, options ) {
         // quiet          false,                // ... shut up! (no good idea if task fails)
         /* node: {                              // node options
           exec:           {string},             // set your node executable - defaults to: process.execPath
-          opts:           {Array<string>}       // array of node options
+          options:        {Array<string>}       // array of node options
         }, */
         checkoutdated: {                        // mirrors options of [check-outdated](https://www.npmjs.com/package/check-outdated)
+          // exec:              {string},       //  grunt-plugin specific: path to check-outdated.js - defaults to
+                                                //  the check-outdated package resolved by require.resolve
           ignore: {
             // prereleases:     false,          // --ignore-pre-releases
                                                 //   Don't recommend to update to the latest version, if it contains a hyphen
@@ -89,13 +98,52 @@ module.exports = function ( grunt, options ) {
                                                 //  array. The arrays contents are appended to the end of the call,
                                                 //  created by this plugin (which can be verified using --dryrun)
           // depth:             false,          //  --depth <n> Max depth for checking dependency tree
-          // global:            false           //  --global Check packages in the global install prefix
+          // global:            false,          //  --global Check packages in the global install prefix
+          // preferwanted:      false           //  --prefer-wanted Compare the current version to the wanted
+                                                //  version, instead of the latest version
         }
       }
     }
   };
 };
 ```
+
+## versioning ##
+
+`grunt-check-outdated` follows [Semantic Versioning](https://semver.org/).
+
+The public interface of the plugin is:
+
+- the task name `check_outdated` and its registration with
+  `grunt.loadNpmTasks( "grunt-check-outdated" )`
+- the task options documented in section [usage](#usage), together with
+  their defaults, and the command line flags of `check-outdated` they are
+  turned into
+- the documented behavior: the task fails if `check-outdated` reports
+  outdated dependencies or cannot be run
+- the supported Node.js version (`engines` in `package.json`) and Grunt
+  version
+
+Not part of the public interface:
+
+- the modules in `src/lib/` and the API documentation generated from them
+- the output of `check-outdated` (its table, colors and messages)
+
+Changes are classified as follows:
+
+- **Major:** removing or renaming the task or an option; changing a
+  documented default; changing the command line flag an option is turned
+  into; making the task fail where it succeeded before, or the other way
+  round; raising the minimum Node.js or Grunt version; a major update of
+  `check-outdated` that removes or changes options the task passes on.
+- **Minor:** new options (for example for a new flag of `check-outdated`),
+  additional accepted values for an option; marking an option as
+  deprecated without removing it.
+- **Patch:** bug fixes that restore documented behavior; documentation;
+  internal changes in `src/lib/` and changes to build and tests that leave
+  the public interface unchanged; updates of `devDependencies`; updates of
+  `check-outdated` within the range in `package.json`.
+- In doubt, a change is major.
 
 [\[TOP\]](#grunt-check-outdated) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
