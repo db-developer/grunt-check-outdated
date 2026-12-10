@@ -2,7 +2,6 @@
  *  © 2020, slashlib.org.
  */
 const expect    = require( "expect.js"   );
-const path      = require( "path" );
 
 ( async function() {
   const constants = require( "./00.00.constants" );
