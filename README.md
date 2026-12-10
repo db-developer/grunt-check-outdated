@@ -51,7 +51,7 @@ Of cause, the task can be integrated into any complex build process.
 ## usage ##
 
 The following examples assume that the grunt plugin 'load-grunt-config' is used.
-Alternatively, the code can of course be integrated into the 'gruntfile.js' file.  
+Alternatively, the code can of course be integrated into the 'Gruntfile.js' file.  
 
 For a better understanding of 'checkoutdated' options, pls. visit
 [check-outdated](https://www.npmjs.com/package/check-outdated)  
