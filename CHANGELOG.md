@@ -44,6 +44,12 @@ All notable changes to this project will be documented in this file.
 - `AI.md` describes the CommonJS code base instead of TypeScript
 - Removed the unused JSHint configuration (`.jshintrc`)
 - **Breaking:** requires Node.js 24 or later (`engines.node` is now `>=24`)
+- **Breaking:** updated the runtime dependency `check-outdated` from 2.14 to
+  3.0. It also checks the version pins in the "overrides" and "resolutions"
+  fields of `package.json`, so a run that passed before can fail now; add
+  `--ignore-resolution-dependencies` to `checkoutdated.opts` to turn this
+  off. It also rejects duplicated arguments, e.g. `--columns` in
+  `checkoutdated.opts`, which the task always sets (#23)
 - Updated all devDependencies to their latest versions, among them
   `@babel/core` 8, `grunt-eslint` 27 (ESLint 10) and `grunt-nyc-mocha` 2
 - Added `@eslint/js` and `globals` as devDependencies (required by the ESLint

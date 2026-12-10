@@ -60,6 +60,6 @@
     "source-map-support": "^0.5.21"
   },
   "dependencies": {
-    "check-outdated": "^2.14.0"
+    "check-outdated": "^3.0.0"
   }
 }
