@@ -52,6 +52,8 @@ All notable changes to this project will be documented in this file.
   with `deploy`
 - Moved the GitLab CI configuration from `.gitlab-ci.yml` to
   `.gitlab/workflows/ci.yml` and set its image to `node:24-alpine`
+- The task function is created by `createTaskFunction` and covered by tests;
+  it is no longer excluded from coverage (#8)
 
 ### Fixed
 
