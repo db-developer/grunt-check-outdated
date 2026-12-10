@@ -81,7 +81,6 @@ const expect    = require( "expect.js"   );
                        }).not.to.throwException();
       });
       it( "should be callable without parameter 'obj' {object} but get rejected", ( done ) => {
-          const args    = [ ];
           const errmsg  = "execute: Missing property 'obj.args'.";
           expect(() => { tasks.execute( undefined, undefined, { })
                               .then(( value ) => { done( new Error( "Should be rejected!" )); },
@@ -142,7 +141,6 @@ const expect    = require( "expect.js"   );
       });
       it( "should be callable without parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (options.quiet === true, dryrun)", ( done ) => {
           const promise = checkoutdated.toArgs( env.grunt, env.task );
-          const errmsg  = "execute: Missing property 'options.node.exec'.";
           expect(() => { promise.then(( obj ) => {
                           obj.opts.quiet  = true;
                           obj.opts.dryrun = true;

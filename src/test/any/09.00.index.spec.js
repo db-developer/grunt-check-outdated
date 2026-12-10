@@ -5,7 +5,7 @@ const expect    = require( "expect.js"   );
 
 ( async function() {
   const constants = require( "./00.00.constants" );
-  const env       = await constants.env;
+  await constants.env;
 
   describe( "09.00.index.spec.js - Testing module 'lib/index.js'", () => {
     const idx     = require( "../../lib/index" );
