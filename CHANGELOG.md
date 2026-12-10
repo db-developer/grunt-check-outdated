@@ -58,6 +58,10 @@ All notable changes to this project will be documented in this file.
 - Fixed a minor bug in the `toArgs` function where optional task options were not being cloned correctly.
 - The ESLint target names `Gruntfile.js` instead of `gruntfile.js`, so the
   Gruntfile is linted on case-sensitive file systems (#1)
+- The tests of `spawnAsync`, `execute` and `runTask` stub `grunt.util.spawn`
+  instead of running check-outdated for real; they no longer depend on the
+  network or the registry, and the coverage of `tasks/checkoutdated.js` is
+  back at 100 % (#7)
 
 ## [1.3.0] - 2026-01-22
 
