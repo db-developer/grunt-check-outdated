@@ -75,9 +75,11 @@ module.exports = function ( grunt, options ) {
         // quiet          false,                // ... shut up! (no good idea if task fails)
         /* node: {                              // node options
           exec:           {string},             // set your node executable - defaults to: process.execPath
-          opts:           {Array<string>}       // array of node options
+          options:        {Array<string>}       // array of node options
         }, */
         checkoutdated: {                        // mirrors options of [check-outdated](https://www.npmjs.com/package/check-outdated)
+          // exec:              {string},       //  grunt-plugin specific: path to check-outdated.js - defaults to
+                                                //  the check-outdated package resolved by require.resolve
           ignore: {
             // prereleases:     false,          // --ignore-pre-releases
                                                 //   Don't recommend to update to the latest version, if it contains a hyphen
@@ -96,7 +98,9 @@ module.exports = function ( grunt, options ) {
                                                 //  array. The arrays contents are appended to the end of the call,
                                                 //  created by this plugin (which can be verified using --dryrun)
           // depth:             false,          //  --depth <n> Max depth for checking dependency tree
-          // global:            false           //  --global Check packages in the global install prefix
+          // global:            false,          //  --global Check packages in the global install prefix
+          // preferwanted:      false           //  --prefer-wanted Compare the current version to the wanted
+                                                //  version, instead of the latest version
         }
       }
     }
