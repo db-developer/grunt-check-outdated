@@ -37,7 +37,7 @@ with `node` through `grunt.util.spawn`.
     the spawn of `check-outdated`). Its modules are not part of the public
     API.
 - Tests live in `src/test/lib/`. Optional templates live in
-  `src/test/template/` (there are none yet); `grunt test` copies them into
+  `src/test/templates/` (there are none yet); `grunt test` copies them into
   `src/test/tmp/`, the folder for temporary working files.
 - `.config/grunt/check_outdated.js` is a test configuration: the test
   helper `src/test/lib/00.00.constants.js` runs the task with it to get a
