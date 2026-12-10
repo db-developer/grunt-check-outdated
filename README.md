@@ -10,7 +10,7 @@ This plugin is a grunt wrapper for [check-outdated](https://www.npmjs.com/packag
 ![Build & Test](https://github.com/db-developer/grunt-check-outdated/actions/workflows/ci.yml/badge.svg)
 [![codecov](https://codecov.io/gh/db-developer/grunt-check-outdated/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/grunt-check-outdated)
 
-[\[BOTTOM\]](#usage) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[API\]](docs/api.index.md)
+[\[BOTTOM\]](#usage) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
 ## content ##
 
@@ -97,6 +97,6 @@ module.exports = function ( grunt, options ) {
 };
 ```
 
-[\[TOP\]](#grunt-check-outdated) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[API\]](docs/api.index.md)
+[\[TOP\]](#grunt-check-outdated) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
 <!-- markdownlint-configure-file { "MD033": { "allowed_elements": [ "code" ] } } -->

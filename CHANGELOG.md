@@ -1,6 +1,6 @@
 # Changelog
 
-[\[BOTTOM\]](#004---2021-07-26) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md) • [\[API\]](docs/api.index.md)
+[\[BOTTOM\]](#004---2021-07-26) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 
 All notable changes to this project will be documented in this file.
 
@@ -56,6 +56,8 @@ All notable changes to this project will be documented in this file.
   it is no longer excluded from coverage (#8)
 - Updated `grunt-jsdoc2md` to 2.0.0 and regenerated the API documentation
   with it; version 1.x wrote no files, so `docs/` was out of date (#12)
+- Sorted the main navigation lines in `README.md`, `CHANGELOG.md` and
+  `AI.md` alphabetically, `[API]` included (#14)
 
 ### Fixed
 
@@ -124,6 +126,6 @@ Update to "stable" major version without breaking changes.
 - README.md set link to docs/changelog.md
 - package.json set to <https://www.slashlib.org/?page_id=429>
 
-[\[TOP\]](#changelog) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md) • [\[API\]](docs/api.index.md)
+[\[TOP\]](#changelog) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->
