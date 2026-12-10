@@ -24,6 +24,9 @@ All notable changes to this project will be documented in this file.
 
 - Added AI.md to document the use of AI in the development of this project.
 - Added links to AI.md, CHANGELOG.md and LICENSE.md for better navigation and documentation.
+- `README.md` states the requirements (Node.js 24 or later, Grunt 1.x) and
+  documents the versioning policy in a section "versioning": the public
+  interface of the plugin and which changes are major, minor or patch (#22)
 
 ### Changed
 
