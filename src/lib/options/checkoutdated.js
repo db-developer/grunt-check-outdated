@@ -225,8 +225,12 @@ module.exports.toArgs = async function toArgs( grunt, task, options ) {
 
   /*
     *  check-outdated:  depth
+    *                   Every value except false, undefined and null is passed
+    *                   on unchanged (0 included); check-outdated validates it.
     */
-  if ( options.checkoutdated.depth ) {
+  if (( options.checkoutdated.depth !== false     ) &&
+      ( options.checkoutdated.depth !== undefined ) &&
+      ( options.checkoutdated.depth !== null      )) {
         args.push( _STRINGS.OPTIONS_DEPTH, options.checkoutdated.depth );
   }
 

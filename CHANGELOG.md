@@ -94,6 +94,9 @@ All notable changes to this project will be documented in this file.
 - `README.md` documents the node options as `node.options`, which the task
   reads, instead of `node.opts`, and documents the options
   `checkoutdated.exec` and `checkoutdated.preferwanted` (#22)
+- `checkoutdated.depth: 0` is passed on as `--depth 0` instead of being
+  dropped; every value except `false`, `undefined` and `null` is passed on
+  unchanged, and check-outdated validates it (#26)
 
 ## [1.3.0] - 2026-01-22
 

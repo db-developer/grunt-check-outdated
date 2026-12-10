@@ -331,6 +331,36 @@ const expect    = require( "expect.js"   );
                               .catch(( error ) => { done( error ); })
                        }).not.to.throwException();
       });
+      // #26: every value except false, undefined and null is passed on unchanged;
+      //      check-outdated validates it.
+      [ 0, -1 ].forEach(( arg ) => {
+        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.depth = ${ arg })`, ( done ) => {
+            const options = chkoutdt.getTaskOptions( env.task );
+                  options.checkoutdated.depth  = arg;
+            expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
+                                .then(( value ) => {
+                                        const index = value.args.indexOf( "--depth" );
+                                        expect( index ).to.be.greaterThan( -1 );
+                                        expect( value.args[ index + 1 ]).to.be( arg );
+                                        done();
+                                 })
+                                .catch(( error ) => { done( error ); })
+                         }).not.to.throwException();
+        });
+      });
+      [ false, undefined, null ].forEach(( arg ) => {
+        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '--depth' (options.checkoutdated.depth = ${ arg })`, ( done ) => {
+            const options = chkoutdt.getTaskOptions( env.task );
+                  options.checkoutdated.depth  = arg;
+            expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
+                                .then(( value ) => {
+                                        expect( value.args.includes( "--depth" )).not.to.be.ok();
+                                        done();
+                                 })
+                                .catch(( error ) => { done( error ); })
+                         }).not.to.throwException();
+        });
+      });
       it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.global = true)", ( done ) => {
           const options = chkoutdt.getTaskOptions( env.task );
                 options.checkoutdated.global  = true;
