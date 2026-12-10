@@ -137,23 +137,48 @@ module.exports.runTask = async function runTask( grunt, task ) {
 }
 
 /**
+ *  Error message used when the Grunt instance is missing.
+ *  @ignore
+ */
+const MSG_GRUNT_EXPECTED = "createTaskFunction: missing parameter 'grunt'";
+
+/**
+ *  Creates the function Grunt calls when the 'check_outdated' task runs.
+ *
+ *  Grunt ignores a Promise returned by a task function. The created
+ *  function therefore marks itself as asynchronous with `this.async()`
+ *  and finishes the task only after `run` has settled: with `done()` if
+ *  it resolves, with `done( false )` after logging the error if it
+ *  rejects or throws.
+ *
+ *  @param  {grunt}    grunt the runtime 'instance' of grunt, passed to `run`.
+ *  @param  {Function} [run] runs the task and returns a Promise; defaults to `runTask`.
+ *  @return {Function} the task function; Grunt calls it with the task as `this`.
+ *  @throws {TypeError} if `grunt` is missing.
+ */
+module.exports.createTaskFunction = function createTaskFunction( grunt, run ) {
+  if ( ! grunt ) { throw new TypeError( MSG_GRUNT_EXPECTED ); }
+  return function taskFunction() {
+    const task   = this;
+    const done   = task.async();
+    const runner = run ?? module.exports.runTask;
+    Promise.resolve().then(() => runner( grunt, task ))
+                     .then((       ) => { done(); },
+                           ( error ) => { grunt.log.error( error ); done( false ); });
+  };
+}
+
+/**
  *  Registers the 'check_outdated' multitask.
- * 
+ *
  *  Note:
+ *  - The task function comes from `createTaskFunction`.
  *  - Any errors thrown in lower-level functions (e.g., `execute`, `toArgs`, `spawnAsync`)
- *    will automatically reject the returned Promise.
- *  - Rejected Promises are handled by logging the error and calling `done(false)` to fail
- *    the task.* 
+ *    reject the run; the error is logged and `done(false)` fails the task.
  *
  *  @param  {grunt} grunt
  */
 module.exports.registerMultiTask = function registerMultiTask( grunt ) {
   grunt.registerMultiTask( constants.TASKNAME, constants.TASKDESCRIPTION,
-    /* istanbul ignore next */ function () {
-      const task = this;
-      const done = task.async();
-      module.exports.runTask( grunt, task )
-            .then((       ) => { done(); },
-                  ( error ) => { grunt.log.error( error ); done( false ); });
-  });
+                           module.exports.createTaskFunction( grunt ));
 }
