@@ -9,6 +9,7 @@ This plugin is a grunt wrapper for [check-outdated](https://www.npmjs.com/packag
 [![Built with Grunt](https://cdn.gruntjs.com/builtwith.svg)](https://gruntjs.com/)
 ![Build & Test](https://github.com/db-developer/grunt-check-outdated/actions/workflows/ci.yml/badge.svg)
 [![codecov](https://codecov.io/gh/db-developer/grunt-check-outdated/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/grunt-check-outdated)
+[![check-outdated](https://img.shields.io/npm/dependency-version/grunt-check-outdated/check-outdated?color=E67E22)](https://www.npmjs.com/package/check-outdated)
 
 [\[BOTTOM\]](#versioning) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
