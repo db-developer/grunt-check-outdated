@@ -25,7 +25,7 @@ This plugin is a grunt wrapper for [check-outdated](https://www.npmjs.com/packag
   - [Testing grunt-check-outdated](docs/grunt.md#testing)
   - [Code coverage of tests for grunt-check-outdated](docs/grunt.md#code-coverage)
   - [Build grunt-check-outdated from scratch](docs/grunt.md#building)
-  - [NPM integration of grunt-check-outdated](docs/grunt.md#npm_integration)
+  - [NPM integration of grunt-check-outdated](docs/grunt.md#npm-integration)
   - [Frameworks used for testing, building, etc.](docs/frameworks.md)
   - [API of package grunt-check-outdated](docs/api.index.md)
 
