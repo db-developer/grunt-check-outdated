@@ -52,6 +52,22 @@ const expect    = require( "expect.js"   );
         });
       });
     });
+    // #30: defaults of the options for the flags of check-outdated 3.0
+    describe( "Testing function 'getChkOutdatedOptions' of module 'options/checkoutdated'", () => {
+      it( "should return the defaults 'types' [ ], 'minage' false and 'minagepatch' false", () => {
+          const value = chkoutdt.getChkOutdatedOptions();
+          expect( value.types       ).to.eql( [ ] );
+          expect( value.minage      ).to.be( false );
+          expect( value.minagepatch ).to.be( false );
+      });
+    });
+    describe( "Testing function 'getChkOutdatedIgnoreOptions' of module 'options/checkoutdated'", () => {
+      it( "should return the defaults 'resolutiondependencies' false and 'linkedpackages' false", () => {
+          const value = chkoutdt.getChkOutdatedIgnoreOptions();
+          expect( value.resolutiondependencies ).to.be( false );
+          expect( value.linkedpackages         ).to.be( false );
+      });
+    });
     describe( "Testing function 'getTaskOptions' of module 'options/checkoutdated'", () => {
       it( "should not be callable without parameters", () => {
           const errmsg      = "Cannot read property 'options' of undefined";
@@ -384,6 +400,105 @@ const expect    = require( "expect.js"   );
                                       expect( value ).to.be.an( "object" );
                                       expect( value.opts.checkoutdated.preferwanted === true ).to.be.ok();
                                       expect( value.args.includes( "--prefer-wanted" )).to.be.ok();
+                                      done();
+                               })
+                              .catch(( error ) => { done( error ); })
+                       }).not.to.throwException();
+      });
+      // #30: flags of check-outdated 3.0 mapped to task options
+      [[ "resolutiondependencies", "--ignore-resolution-dependencies" ],
+       [ "linkedpackages",         "--ignore-linked-packages"         ]].forEach(([ name, flag ]) => {
+        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.${ name } = true)`, ( done ) => {
+            const options = chkoutdt.getTaskOptions( env.task );
+                  options.checkoutdated.ignore[ name ] = true;
+            expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
+                                .then(( value ) => {
+                                        expect( value.args.includes( flag )).to.be.ok();
+                                        done();
+                                 })
+                                .catch(( error ) => { done( error ); })
+                         }).not.to.throwException();
+        });
+        [ false, undefined, null ].forEach(( arg ) => {
+          it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '${ flag }' (options.checkoutdated.ignore.${ name } = ${ arg })`, ( done ) => {
+              const options = chkoutdt.getTaskOptions( env.task );
+                    options.checkoutdated.ignore[ name ] = arg;
+              expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
+                                  .then(( value ) => {
+                                          expect( value.args.includes( flag )).not.to.be.ok();
+                                          done();
+                                   })
+                                  .catch(( error ) => { done( error ); })
+                           }).not.to.throwException();
+          });
+        });
+      });
+      it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.types = [ 'minor', 'reverted' ])", ( done ) => {
+          const arg     = [ "minor", "reverted" ];
+          const options = chkoutdt.getTaskOptions( env.task );
+                options.checkoutdated.types = arg;
+          expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
+                              .then(( value ) => {
+                                      const index = value.args.indexOf( "--types" );
+                                      expect( index ).to.be.greaterThan( -1 );
+                                      expect( value.args[ index + 1 ]).to.be( "minor,reverted" );
+                                      done();
+                               })
+                              .catch(( error ) => { done( error ); })
+                       }).not.to.throwException();
+      });
+      [ [ ], "minor", undefined, null ].forEach(( arg ) => {
+        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '--types' (options.checkoutdated.types = ${ JSON.stringify( arg ) })`, ( done ) => {
+            const options = chkoutdt.getTaskOptions( env.task );
+                  options.checkoutdated.types = arg;
+            expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
+                                .then(( value ) => {
+                                        expect( value.args.includes( "--types" )).not.to.be.ok();
+                                        done();
+                                 })
+                                .catch(( error ) => { done( error ); })
+                         }).not.to.throwException();
+        });
+      });
+      [[ "minage",      "--min-age"       ],
+       [ "minagepatch", "--min-age-patch" ]].forEach(([ name, flag ]) => {
+        [ 14, 0 ].forEach(( arg ) => {
+          it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.${ name } = ${ arg })`, ( done ) => {
+              const options = chkoutdt.getTaskOptions( env.task );
+                    options.checkoutdated[ name ] = arg;
+              expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
+                                  .then(( value ) => {
+                                          const index = value.args.indexOf( flag );
+                                          expect( index ).to.be.greaterThan( -1 );
+                                          expect( value.args[ index + 1 ]).to.be( arg );
+                                          done();
+                                   })
+                                  .catch(( error ) => { done( error ); })
+                           }).not.to.throwException();
+          });
+        });
+        [ false, undefined, null ].forEach(( arg ) => {
+          it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '${ flag }' (options.checkoutdated.${ name } = ${ arg })`, ( done ) => {
+              const options = chkoutdt.getTaskOptions( env.task );
+                    options.checkoutdated[ name ] = arg;
+              expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
+                                  .then(( value ) => {
+                                          expect( value.args.includes( flag )).not.to.be.ok();
+                                          done();
+                                   })
+                                  .catch(( error ) => { done( error ); })
+                           }).not.to.throwException();
+          });
+        });
+      });
+      it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve without the flags of #30 (defaults)", ( done ) => {
+          const flags = [ "--ignore-resolution-dependencies", "--ignore-linked-packages",
+                          "--types", "--min-age", "--min-age-patch" ];
+          expect(() => { chkoutdt.toArgs( env.grunt, env.task )
+                              .then(( value ) => {
+                                      flags.forEach(( flag ) => {
+                                        expect( value.args.includes( flag )).not.to.be.ok();
+                                      });
                                       done();
                                })
                               .catch(( error ) => { done( error ); })

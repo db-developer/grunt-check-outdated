@@ -75,7 +75,8 @@
 >  of arguments for the check-outdated CLI.
 > 
 >  Note:
->  - All values under `options.checkoutdated` (columns, depth, global, preferwanted, ignore, opts)
+>  - All values under `options.checkoutdated` (columns, depth, global, minage, minagepatch,
+>    preferwanted, types, ignore, opts)
 >    are passed **as-is** to the third-party tool `checkoutdated`.
 >  - No validation of these values is performed here, because:
 >      1. Validating columns or other flags would require keeping in sync with

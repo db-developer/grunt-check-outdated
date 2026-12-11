@@ -32,9 +32,14 @@ function _init_STRINGS() {
     OPTIONS_DEPTH:                    "--depth",
     OPTIONS_GLOBAL:                   "--global",
     OPTIONS_IGNORE_DEV_DEPENDENCIES:  "--ignore-dev-dependencies",
+    OPTIONS_IGNORE_LINKED_PACKAGES:   "--ignore-linked-packages",
     OPTIONS_IGNORE_PACKAGES:          "--ignore-packages",
     OPTIONS_IGNORE_PRE_RELEASES:      "--ignore-pre-releases",
+    OPTIONS_IGNORE_RESOLUTION_DEPS:   "--ignore-resolution-dependencies",
+    OPTIONS_MIN_AGE:                  "--min-age",
+    OPTIONS_MIN_AGE_PATCH:            "--min-age-patch",
     OPTIONS_PREFERWANTED:             "--prefer-wanted",
+    OPTIONS_TYPES:                    "--types",
     PATH_CHECK_OUTDATED:              "check-outdated/check-outdated.js",
     TRUE:                             `${ true }`
   };
@@ -73,7 +78,10 @@ module.exports.getChkOutdatedOptions = function getChkOutdatedOptions() {
                   ],
     depth:        false,
     global:       false,
-    preferwanted: false
+    minage:       false,
+    minagepatch:  false,
+    preferwanted: false,
+    types:        [ ]
   };
 }
 
@@ -84,9 +92,11 @@ module.exports.getChkOutdatedOptions = function getChkOutdatedOptions() {
  */
 module.exports.getChkOutdatedIgnoreOptions = function getChkOutdatedIgnoreOptions() {
   return {
-    prereleases:      false,
-    devdependencies:  false,
-    packages:         [ ]
+    prereleases:            false,
+    devdependencies:        false,
+    resolutiondependencies: false,
+    linkedpackages:         false,
+    packages:               [ ]
   };
 }
 
@@ -139,7 +149,8 @@ module.exports.getTaskOptions = function getTaskOptions( task ) {
  *  of arguments for the check-outdated CLI.
  *
  *  Note:
- *  - All values under `options.checkoutdated` (columns, depth, global, preferwanted, ignore, opts)
+ *  - All values under `options.checkoutdated` (columns, depth, global, minage, minagepatch,
+ *    preferwanted, types, ignore, opts)
  *    are passed **as-is** to the third-party tool `checkoutdated`.
  *  - No validation of these values is performed here, because:
  *      1. Validating columns or other flags would require keeping in sync with
@@ -206,6 +217,12 @@ module.exports.toArgs = async function toArgs( grunt, task, options ) {
         if ( options.checkoutdated.ignore.devdependencies === true ) {
             args.push( _STRINGS.OPTIONS_IGNORE_DEV_DEPENDENCIES );
         }
+        if ( options.checkoutdated.ignore.resolutiondependencies === true ) {
+            args.push( _STRINGS.OPTIONS_IGNORE_RESOLUTION_DEPS );
+        }
+        if ( options.checkoutdated.ignore.linkedpackages === true ) {
+            args.push( _STRINGS.OPTIONS_IGNORE_LINKED_PACKAGES );
+        }
         if (( options.checkoutdated.ignore.packages ) &&
             (( Array.isArray( options.checkoutdated.ignore.packages ) &&
             ( options.checkoutdated.ignore.packages.length > 0 )))) {
@@ -233,6 +250,29 @@ module.exports.toArgs = async function toArgs( grunt, task, options ) {
       ( options.checkoutdated.depth !== null      )) {
         args.push( _STRINGS.OPTIONS_DEPTH, options.checkoutdated.depth );
   }
+
+  /*
+    *  check-outdated:  types
+    *                   Passed on only as a non-empty array (like ignore.packages).
+    */
+  if (( Array.isArray( options.checkoutdated.types )) &&
+      ( options.checkoutdated.types.length > 0 )) {
+        args.push( _STRINGS.OPTIONS_TYPES, options.checkoutdated.types.join( "," ));
+  }
+
+  /*
+    *  check-outdated:  minage, minagepatch
+    *                   Every value except false, undefined and null is passed
+    *                   on unchanged (0 included); check-outdated validates it.
+    */
+  [[ options.checkoutdated.minage,      _STRINGS.OPTIONS_MIN_AGE       ],
+   [ options.checkoutdated.minagepatch, _STRINGS.OPTIONS_MIN_AGE_PATCH ]].forEach(([ value, flag ]) => {
+    if (( value !== false     ) &&
+        ( value !== undefined ) &&
+        ( value !== null      )) {
+          args.push( flag, value );
+    }
+  });
 
   /*
     *  check-outdated:  global

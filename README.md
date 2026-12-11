@@ -65,8 +65,8 @@ For a better understanding of 'checkoutdated' options, pls. visit
 
 Since version 2.0.0 this plugin runs check-outdated 3, which also checks
 the version pins in the "overrides" (npm) and "resolutions" (Yarn) fields
-of package.json. To turn this off, add `--ignore-resolution-dependencies`
-to `checkoutdated.opts`.
+of package.json. To turn this off, set
+`checkoutdated.ignore.resolutiondependencies` to `true`.
 
 Options hidden by a comment show default values.
 
@@ -91,6 +91,10 @@ module.exports = function ( grunt, options ) {
                                                 //   Don't recommend to update to the latest version, if it contains a hyphen
             // devdependencies: false,          // --ignore-dev-dependencies
                                                 //   Do not warn if devDependencies are outdated.
+            // resolutiondependencies: false,   // --ignore-resolution-dependencies
+                                                //   Do not check the version pins in "overrides" and "resolutions".
+            // linkedpackages:  false,          // --ignore-linked-packages
+                                                //   Do not warn if linked packages are outdated.
             packages:           [ "webpack" ]   // --ignore-packages
           },                                    //   Ignore the listed packages, even if they are outdated.
           columns:              [               // --columns
@@ -108,8 +112,14 @@ module.exports = function ( grunt, options ) {
           // depth:             false,          //  --depth <n> Max depth for checking dependency tree
                                                 //  (0 included; false, undefined and null: no --depth)
           // global:            false,          //  --global Check packages in the global install prefix
-          // preferwanted:      false           //  --prefer-wanted Compare the current version to the wanted
+          // minage:            false,          //  --min-age <days> Only recommend release lines with a version
+                                                //  published at least <days> days ago (0 included)
+          // minagepatch:       false,          //  --min-age-patch <days> Min age of patches within that release
+                                                //  line (requires minage)
+          // preferwanted:      false,          //  --prefer-wanted Compare the current version to the wanted
                                                 //  version, instead of the latest version
+          // types:             [ ]             //  --types Restrict the update types, e.g. [ "minor", "reverted" ]
+                                                //  (an empty array: no --types)
         }
       }
     }

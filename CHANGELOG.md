@@ -18,7 +18,16 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
-## [2.0.1] - \<date\>
+## [2.1.0] - \<date\>
+
+### Added
+
+- Task options for the remaining flags of check-outdated 3.0:
+  `checkoutdated.ignore.resolutiondependencies`
+  (`--ignore-resolution-dependencies`), `checkoutdated.ignore.linkedpackages`
+  (`--ignore-linked-packages`), `checkoutdated.types` (`--types`),
+  `checkoutdated.minage` (`--min-age`) and `checkoutdated.minagepatch`
+  (`--min-age-patch`) (#30)
 
 ### Changed
 
