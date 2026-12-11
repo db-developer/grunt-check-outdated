@@ -1,18 +1,18 @@
 [Back to README.md](../README.md)
 
-## frameworks ##
+# frameworks
 
-### [grunt](https://gruntjs.com "Homepage of grunt") ###
+## [grunt](https://gruntjs.com "Homepage of grunt")
 
 A framework for getting tasks done. Tasks can be testing, building, packaging, whatever.
 
-### [check-outdated](https://www.npmjs.com/package/check-outdated) ###
+## [check-outdated](https://www.npmjs.com/package/check-outdated)
 
 Ensures that your dependencies are up-to-date, otherwise the process is terminated with status code 1.  
 
 This is an improved version of npm outdated, which can be used in build-pipelines, pre-publish scripts (npm) or pre-commit hook (Git) to make sure all the used dependencies are up-to-date.
 
-### [eslint](https://eslint.org/) ###
+## [eslint](https://eslint.org/)
 
 Find Problems  
 ESLint statically analyzes your code to quickly find problems. ESLint is built into most text editors and you can run ESLint as part of your continuous integration pipeline.  
@@ -23,20 +23,26 @@ Many problems ESLint finds can be automatically fixed. ESLint fixes are syntax-a
 Customize  
 Preprocess code, use custom parsers, and write your own rules that work alongside ESLint's built-in rules. You can customize ESLint to work exactly the way you need it for your project.
 
-### [mocha](https://mochajs.org/) ###
+## [jsdoc](https://jsdoc.app/)
+
+Documenting the javascript sources
+
+## [mocha](https://mochajs.org/)
 
 Testing framework.
 
-### [expect.js](https://github.com/Automattic/expect.js) ###
+## [expect.js](https://github.com/Automattic/expect.js)
 
 Assertion framework for unit testing.
 
-### [nyc (was:istanbul)](https://istanbul.js.org/) ###
+## [nyc (was:istanbul)](https://istanbul.js.org/)
 
 Code coverage. [See code coverage for mocha](https://istanbul.js.org/docs/tutorials/mocha/)
 
-### [rollup.js](https://rollupjs.org/) ###
+## [rollup.js](https://rollupjs.org/)
+
 Part of the plugins build process, used for code bundling.
 
-### [source-map-support](https://www.npmjs.com/package/source-map-support) ###
+## [source-map-support](https://www.npmjs.com/package/source-map-support)
+
 This module provides source map support for stack traces in node via the V8 stack trace API.

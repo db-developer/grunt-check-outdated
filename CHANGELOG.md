@@ -18,6 +18,16 @@ All notable changes to this project will be documented in this file.
 
 - No fixes yet
 
+## [2.1.1] - \<date\>
+
+### Changed
+
+- Updated the developer documentation in `docs/`: `grunt.md` describes the
+  current tests, coverage, API docs, build and npm scripts, `contributing.md`
+  names this project, `frameworks.md` lists jsdoc; all three are
+  markdownlint-clean. The README link to the npm integration points to
+  `#npm-integration` (#40)
+
 ## [2.1.0] - 2026-12-11
 
 ### Added
