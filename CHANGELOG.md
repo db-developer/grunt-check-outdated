@@ -12,11 +12,20 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- Updated the devDependencies `grunt-call-npm` 2 and `grunt-jsonfile` 2 (#31)
+- No changes yet
 
 ### Fixed
 
 - No fixes yet
+
+## [2.0.1] - \<date\>
+
+### Changed
+
+- Updated the devDependencies `grunt-call-npm` 2 and `grunt-jsonfile` 2 (#31)
+- Updated the devDependency `grunt-jsdoc2md` to ^2.1.1 and regenerated the API
+  documentation: every page ends with a markdownlint directive and has LF
+  line endings (#33)
 
 ## [2.0.0] - 2026-12-10
 

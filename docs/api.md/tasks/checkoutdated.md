@@ -16,9 +16,14 @@
 <br><a name="module_grunt-check-outdated/tasks/checkoutdated.spawnAsync"></a>
 
 ### grunt-check-outdated/tasks/checkoutdated.spawnAsync(grunt, config) ⇒ <code>Promise.&lt;Object&gt;</code>
-> Promisified adapter for `grunt.util.spawn`.> > Wraps the callback-based `grunt.util.spawn` API into a Promise so it can be> consumed via async/await without mixing callback and business logic.> The Promise resolves with the spawn result or rejects with the execution error.
+> Promisified adapter for `grunt.util.spawn`.
+> 
+> Wraps the callback-based `grunt.util.spawn` API into a Promise so it can be
+> consumed via async/await without mixing callback and business logic.
+> The Promise resolves with the spawn result or rejects with the execution error.
 
-**Returns**: <code>Promise.&lt;Object&gt;</code> - Resolves with the spawn result object provided by Grunt,         or rejects with an Error if the process execution fails.  
+**Returns**: <code>Promise.&lt;Object&gt;</code> - Resolves with the spawn result object provided by Grunt,
+         or rejects with an Error if the process execution fails.  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -32,7 +37,8 @@
 <br><a name="module_grunt-check-outdated/tasks/checkoutdated.execute"></a>
 
 ### grunt-check-outdated/tasks/checkoutdated.execute(grunt, task, obj)
-> Return a promise for executing>    'node --[node opts] check-outdated --[opts]'
+> Return a promise for executing
+>    'node --[node opts] check-outdated --[opts]'
 
 
 | Param | Type | Description |
@@ -52,7 +58,13 @@
 <br><a name="module_grunt-check-outdated/tasks/checkoutdated.createTaskFunction"></a>
 
 ### grunt-check-outdated/tasks/checkoutdated.createTaskFunction(grunt, [run]) ⇒ <code>function</code>
-> Creates the function Grunt calls when the 'check_outdated' task runs.> >  Grunt ignores a Promise returned by a task function. The created>  function therefore marks itself as asynchronous with `this.async()`>  and finishes the task only after `run` has settled: with `done()` if>  it resolves, with `done( false )` after logging the error if it>  rejects or throws.
+> Creates the function Grunt calls when the 'check_outdated' task runs.
+> 
+>  Grunt ignores a Promise returned by a task function. The created
+>  function therefore marks itself as asynchronous with `this.async()`
+>  and finishes the task only after `run` has settled: with `done()` if
+>  it resolves, with `done( false )` after logging the error if it
+>  rejects or throws.
 
 **Returns**: <code>function</code> - the task function; Grunt calls it with the task as `this`.  
 **Throws**:
@@ -69,10 +81,17 @@
 <br><a name="module_grunt-check-outdated/tasks/checkoutdated.registerMultiTask"></a>
 
 ### grunt-check-outdated/tasks/checkoutdated.registerMultiTask(grunt)
-> Registers the 'check_outdated' multitask.> >  Note:>  - The task function comes from `createTaskFunction`.>  - Any errors thrown in lower-level functions (e.g., `execute`, `toArgs`, `spawnAsync`)>    reject the run; the error is logged and `done(false)` fails the task.
+> Registers the 'check_outdated' multitask.
+> 
+>  Note:
+>  - The task function comes from `createTaskFunction`.
+>  - Any errors thrown in lower-level functions (e.g., `execute`, `toArgs`, `spawnAsync`)
+>    reject the run; the error is logged and `done(false)` fails the task.
 
 
 | Param | Type |
 | --- | --- |
 | grunt | <code>grunt</code> | 
 
+
+<!-- markdownlint-disable-file -->
