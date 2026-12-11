@@ -23,3 +23,5 @@
     * [.runTask()](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.runTask) ⇒ <code>Promise</code>
     * [.createTaskFunction(grunt, [run])](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.registerMultiTask)
+
+<!-- markdownlint-disable-file -->

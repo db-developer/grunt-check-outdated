@@ -8,7 +8,11 @@
 <br><a name="module_grunt-check-outdated/options.toArgs"></a>
 
 ### grunt-check-outdated/options.toArgs(grunt, task) ⇒ <code>Promise.&lt;Object&gt;</code> \| <code>Array.&lt;strings&gt;</code> \| <code>Array.&lt;any&gt;</code>
-> Converts task-specific options for the `check_outdated` task into>  a plain options object used for executing Rollup.> >  This is a re-export of function [toArgs](chkoutdated.md#.toArgs)>  published by module [options/chkoutdated](chkoutdated.md)
+> Converts task-specific options for the `check_outdated` task into
+>  a plain options object used for executing Rollup.
+> 
+>  This is a re-export of function [toArgs](chkoutdated.md#.toArgs)
+>  published by module [options/chkoutdated](chkoutdated.md)
 
 **Returns**: <code>Promise.&lt;Object&gt;</code> - obj<code>Array.&lt;strings&gt;</code> - obj.args  an array of arguments<code>Array.&lt;any&gt;</code> - obj.opts  an array of options  
 
@@ -17,3 +21,5 @@
 | grunt | <code>grunt</code> | 
 | task | <code>grunt.task</code> | 
 
+
+<!-- markdownlint-disable-file -->
