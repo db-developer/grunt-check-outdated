@@ -12,7 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- No changes yet
+- Updated the devDependencies `grunt-call-npm` 2 and `grunt-jsonfile` 2 (#31)
 
 ### Fixed
 
