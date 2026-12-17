@@ -17,8 +17,8 @@
 >  entry point for integrating the plugin into a Gruntfile.
 > 
 >  This is a re-export of function 
->  [registerMultiTask](tasks/index.md#.registerMultiTask)
->  published by module [tasks](tasks/index.md)
+>  [registerMultiTask](tasks/index.md#module_grunt-check-outdated/tasks.registerMultiTask)
+>  published by module [tasks](tasks/index.md#module_grunt-check-outdated/tasks)
 
 
 | Param | Type | Description |

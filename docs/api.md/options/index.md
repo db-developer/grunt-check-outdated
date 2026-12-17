@@ -11,8 +11,8 @@
 > Converts task-specific options for the `check_outdated` task into
 >  a plain options object used for executing Rollup.
 > 
->  This is a re-export of function [toArgs](chkoutdated.md#.toArgs)
->  published by module [options/chkoutdated](chkoutdated.md)
+>  This is a re-export of function [toArgs](checkoutdated.md#module_grunt-check-outdated/options/checkoutdated.toArgs)
+>  published by module [options/chkoutdated](checkoutdated.md#module_grunt-check-outdated/options/checkoutdated)
 
 **Returns**: <code>Promise.&lt;Object&gt;</code> - obj<code>Array.&lt;strings&gt;</code> - obj.args  an array of arguments<code>Array.&lt;any&gt;</code> - obj.opts  an array of options  
 
