@@ -12,7 +12,7 @@
 > 
 >  This function is the main entry point to integrate `grunt-call-rollup`
 >  into a Gruntfile. Internally, it forwards to
->  [chkoutdated.registerMultiTask](./chkoutdated.md#.registerMultiTask).
+>  [chkoutdated.registerMultiTask](checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.registerMultiTask).
 
 
 | Param | Type | Description |
