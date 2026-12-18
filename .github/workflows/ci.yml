@@ -1,8 +1,9 @@
 # CI workflow.
 # Runs on every push and pull request to main/master, and by hand
-# (workflow_dispatch). It installs the dependencies and runs ESLint, the
-# tests with coverage (100 % thresholds) and the build, and uploads the
-# coverage report to Codecov. It never publishes anything.
+# (workflow_dispatch). It installs the locked dependencies and runs the
+# check for outdated dependencies, ESLint, the tests with coverage (100 %
+# thresholds, grunt test) and the build, and uploads the coverage report
+# to Codecov. It never publishes anything.
 
 name: CI
 
@@ -30,13 +31,10 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       - name: Install dependencies
-        run: npm install # package-lock.json is not committed
+        run: npm ci
 
-      - name: Lint
-        run: npx grunt eslint
-
-      - name: Run tests including coverage
-        run: npx grunt coverage
+      - name: Run tests including coverage (check-outdated, ESLint, mocha)
+        run: npx grunt test
 
       - name: Build
         run: npx grunt build

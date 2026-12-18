@@ -1,9 +1,9 @@
 # Release workflow (npm library, built with Grunt).
 # Runs when a GitHub release is published. It fails when the version in
 # package.json does not match the release tag, or when this version is
-# already on npm. It then runs the tests (including check_outdated and
-# ESLint), the coverage run with its 100 % thresholds, the API
-# documentation and the build, packs build/ into dist/ and publishes
+# already on npm. It then runs the tests (including the check for
+# outdated dependencies, ESLint and the coverage thresholds of 100 %), the
+# API documentation and the build, packs build/ into dist/ and publishes
 # exactly this package to npm with the NPM_TOKEN secret.
 
 name: Release
@@ -27,7 +27,7 @@ jobs:
           registry-url: https://registry.npmjs.org/
 
       - name: Install dependencies
-        run: npm install # package-lock.json is not committed
+        run: npm ci
 
       - name: Check version
         env:
@@ -42,11 +42,8 @@ jobs:
             echo "$name@$version is already published on npm"; exit 1
           fi
 
-      - name: Run tests (check_outdated, ESLint, mocha)
+      - name: Run tests including coverage (check-outdated, ESLint, mocha)
         run: npx grunt test
-
-      - name: Run tests including coverage
-        run: npx grunt coverage
 
       - name: Generate API documentation
         run: npx grunt docs

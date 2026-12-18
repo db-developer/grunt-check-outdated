@@ -81,16 +81,23 @@ the npm scripts `test`, `coverage`, `build`, `docs` and `all` only call
 Grunt. The task chains are defined in `Gruntfile.js`, their configuration
 in `.config/grunt/*.js`.
 
-- Tests: `npx grunt test`. Runs ESLint, `clean` (removes `build/`,
-  `dist/coverage/`, `src/test/tmp/` and `dist/*.tgz`), `mkdir`,
+- Tests: `npx grunt test`. Runs `call_npm:outdated` (needs network access
+  and fails while a dependency is outdated), ESLint, `clean` (removes
+  `build/`, `dist/coverage/`, `src/test/tmp/` and `dist/*.tgz`), `mkdir`,
   `copy:test` (templates, see section 1), then `nyc_mocha` on
   `src/test/**/*.spec.js`. Tests and coverage run in one pass (see
-  Coverage). Unlike the other plugins, the chain does not run
-  `check_outdated`. Use it instead of `npm test`.
+  Coverage). Use it instead of `npm test`. CI and the release workflow run
+  it after `npm ci`; `package-lock.json` is committed.
+- The other plugins check for outdated dependencies with the task
+  `check_outdated` of this plugin. A plugin does not run itself in its own
+  build, so here `call_npm:outdated` runs the command line tool of the
+  installed runtime dependency `check-outdated`
+  (`npm exec --no -- check-outdated`).
 - Coverage: `npx grunt coverage` (nyc with mocha; thresholds of 100 % for
   lines, statements, functions and branches, per file; reports in
-  `dist/coverage/`). The same chain as `test` without `copy:test`; ESLint
-  runs.
+  `dist/coverage/`). The same chain as `test` without `call_npm:outdated`
+  and `copy:test`; ESLint runs. It shows whether a change itself is sound
+  while a dependency is outdated.
 - Single test files are not run on their own. All tests run in the order of
   their file names (see section 6).
 - Lint: `npx grunt eslint` (ESLint with `.config/eslint/eslint.config.js`).
