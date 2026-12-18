@@ -179,6 +179,10 @@ Strings are not converted: `"false"` is not `false`, `"5"` is not `5`.
 Column names, update types and the content of `checkoutdated.opts` are
 not checked by the plugin; check-outdated validates them.
 
+Every entry of `checkoutdated.opts` and `node.options` is a string, also
+a number: write `[ "--new-option", "5" ]`, not `[ "--new-option", 5 ]`.
+The plugin passes the strings on unchanged.
+
 A value from outside, e.g. from the environment, is always a string. The
 task rejects a string instead of guessing its meaning, and
 `Boolean( "false" )` is `true`. Convert the value to a boolean yourself:
