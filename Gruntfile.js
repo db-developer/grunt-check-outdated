@@ -30,25 +30,25 @@ module.exports = function( grunt ) {
   require( "load-grunt-config" )( grunt, { configPath: GRUNTCONFDIR, data: env });
   require( "load-grunt-tasks"  )( grunt );
 
-  // run lint and all tests by default before packaging
+  // run tests, docs and build, then pack build/ into dist/
   grunt.registerTask( strings.ALL,     [ strings.TEST, strings.DOCS, strings.BUILD,
                                          strings.DIST ]);
 
-  // run lint and all tests by default before packaging
+  // run lint, then build the package root build/ (copy, package.json, rollup)
   grunt.registerTask( strings.BUILD,   [ strings.ESLINT,   `${ strings.CLEAN }:build`,
                                          strings.MKDIR,    `${ strings.COPY  }:build`,
                                          strings.JSONFILE,  strings.BUILDRO ]);
 
   grunt.registerTask( strings.BUILDRO, [ strings.ROLLUP  ]);
 
-  // run coverage (required by travis)
+  // run lint and the tests with coverage (without copying test templates)
   grunt.registerTask( strings.COVERAGE, [ strings.ESLINT, strings.CLEAN, strings.MKDIR,
                                           strings.NYCMOCHA ]);
 
   // run default
   grunt.registerTask( strings.DEFAULT, [ strings.ALL ]);
 
-  // run dist: clean dist and move current.tgz from cwd to dist
+  // run dist: remove dist/*.tgz, then pack build/ into dist/
   grunt.registerTask( strings.DIST,    [ `${ strings.CLEAN }:dist`, `${ strings.CALL_NPM }:pack` ]);
 
   // run docs

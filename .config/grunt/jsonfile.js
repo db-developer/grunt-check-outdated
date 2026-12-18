@@ -3,7 +3,7 @@
  *  Licensed under the MIT license.
  */
 
-// Note: This is used for running tests only!
+// Writes build/package.json without scripts, peerDependencies and devDependencies (grunt build).
 module.exports = function ( grunt, options ) {
   return {
     options: {
