@@ -58,6 +58,11 @@ Lets Rollup bundle the CommonJS sources.
 
 Minifies the bundle.
 
+### [grunt-call-rollup](https://github.com/db-developer/grunt-call-rollup)
+
+Runs Rollup from Grunt (task `call_rollup`) with the configuration file
+`.config/rollup/rollup.config.cjs`.
+
 ### [grunt-jsdoc2md](https://github.com/db-developer/grunt-jsdoc2md)
 
 Generates the API documentation in `docs/` from the JSDoc comments of

@@ -1,0 +1,63 @@
+/**
+ *  © 2026, db-developer.
+ *
+ *  Tests of the build configuration: the task 'call_rollup' and the Rollup
+ *  configuration file it loads (#66).
+ *
+ */
+"use strict";
+
+const fs        = require( "fs"     );
+const path      = require( "path"   );
+const expect    = require( "expect.js" );
+const grunt     = require( "grunt"  );
+const strings   = require( "../../../.config/strings" );
+
+describe( "00.02.config.rollup.spec.js", function () {
+  const options = { BUILDDIR: "build", CONFDIR: ".config", LIBDIR: "src/lib", STRINGS: strings };
+  const config  = require( "../../../.config/grunt/call_rollup.js" )( grunt, options );
+
+  describe( "Testing the configuration of the task 'call_rollup' (#66).", function () {
+    it( "should name an existing Rollup configuration file", function () {
+        expect( config.options.config ).to.be( ".config/rollup/rollup.config.cjs" );
+        expect( fs.existsSync( config.options.config )).to.be( true );
+    });
+    it( "should take the input and the output file from LIBDIR and BUILDDIR", function () {
+        expect( config.build.options.override ).to.eql({ input: "src/lib/index.js",
+                                                         file:  "build/lib/index.js" });
+    });
+  });
+
+  describe( "Testing the Rollup configuration file with Rollup's loadConfigFile (#66).", function () {
+    let loaded = undefined;
+
+    before( async function () {
+      const { loadConfigFile } = require( "rollup/loadConfigFile" );
+      loaded = await loadConfigFile( path.resolve( config.options.config ),
+                                     config.build.options.override );
+    });
+
+    it( "should load one bundle without warnings", function () {
+        expect( loaded.options ).to.have.length( 1 );
+        expect( loaded.warnings.count ).to.be( 0 );
+    });
+    it( "should bundle src/lib/index.js and keep the Node.js modules fs and path external", function () {
+        const bundle = loaded.options[ 0 ];
+        expect( bundle.input ).to.be( "src/lib/index.js" );
+        expect( bundle.external ).to.eql([ "fs", "path" ]);
+    });
+    it( "should use the plugins commonjs and terser", function () {
+        // loadConfigFile adds the plugin "stdin" of Rollup's command line itself
+        const names = loaded.options[ 0 ].plugins.map(( plugin ) => plugin.name )
+                                                 .filter(( name ) => name !== "stdin" );
+        expect( names ).to.eql([ "commonjs", "terser" ]);
+    });
+    it( "should write build/lib/index.js as CommonJS with an inline source map", function () {
+        const output = loaded.options[ 0 ].output;
+        expect( output ).to.have.length( 1 );
+        expect( output[ 0 ].file      ).to.be( "build/lib/index.js" );
+        expect( output[ 0 ].format    ).to.be( "cjs"    );
+        expect( output[ 0 ].sourcemap ).to.be( "inline" );
+    });
+  });
+});

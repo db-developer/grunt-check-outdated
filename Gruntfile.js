@@ -42,7 +42,7 @@ module.exports = function( grunt ) {
                                          strings.MKDIR,    `${ strings.COPY  }:build`,
                                          strings.JSONFILE,  strings.BUILDRO ]);
 
-  grunt.registerTask( strings.BUILDRO, [ strings.ROLLUP  ]);
+  grunt.registerTask( strings.BUILDRO, [ strings.CALL_ROLLUP ]);
 
   // run coverage: like test, without the check for outdated dependencies
   // and without copying test templates
