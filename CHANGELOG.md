@@ -21,6 +21,10 @@ All notable changes to this project will be documented in this file.
 
 ## [2.1.2] - \<date\>
 
+### Added
+
+- The package contains `AI.md` and `CHANGELOG.md` (#88)
+
 ### Changed
 
 - No changes yet
