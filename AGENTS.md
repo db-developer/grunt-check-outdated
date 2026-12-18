@@ -42,8 +42,7 @@ with `node` through `grunt.util.spawn`.
 - Every tool builds into `build/`: Rollup bundles `src/lib/index.js` into
   `build/lib/index.js` (CommonJS, minified, inline source map; `fs` and
   `path` stay external). `src/tasks/*.js` is copied into `build/tasks/`,
-  together with the root documentation files (except `AGENTS.md` and
-  `CODE_OF_CONDUCT.md`), `LICENSE` and a
+  together with `AI.md`, `CHANGELOG.md`, `LICENSE`, `README.md` and a
   `build/package.json` without `devDependencies`, `peerDependencies` and
   `scripts`. `build/` is the package root. `grunt dist` packs it into
   `dist/*.tgz`. No build results belong in the project root.

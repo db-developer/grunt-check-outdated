@@ -27,6 +27,8 @@
     "outdated"
   ],
   "files": [
+    "AI.md",
+    "CHANGELOG.md",
     "tasks",
     "lib"
   ],
