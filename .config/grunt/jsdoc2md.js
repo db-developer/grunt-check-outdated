@@ -3,7 +3,7 @@
  *  Licensed under the MIT license.
  */
 
-// Note: This is used for running tests only!
+// Writes the API documentation of src/lib/ to docs/api.md/ and docs/api.index.md (grunt docs).
 module.exports = function ( grunt, options ) {
   return {
     api: {
