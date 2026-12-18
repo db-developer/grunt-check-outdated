@@ -53,15 +53,24 @@
 > Returns grunt task specific options for 'check_outdated'.
 > 
 >  Note:
->  - Default options and configuration options have already been merged.
+>  - The options of the task are validated as the knowledge-base note
+>    'strict grunt plugin conventions', section "Option values", defines it
+>    (#98): not set, `undefined` and `null` apply the default; unknown keys
+>    are ignored and not passed on; any other invalid value throws.
+>  - Column names and update types are not checked; check-outdated
+>    validates them.
 >  - Array-valued options (notably `checkoutdated.columns`) are treated as
 >    *explicit overrides*:
 >      If the user specifies an array in the task configuration, it fully
 >      replaces the corresponding default array.
->  - This behavior is intentional and allows users to precisely control
->    which columns are emitted, without implicit completion or merging.
+>  - The options of the task are not changed; the result holds copies.
 
 **Returns**: <code>Object</code> - 'check_outdated' options for grunt task  
+**Throws**:
+
+- <code>TypeError</code> if an option has an invalid value, with the message
+         `Invalid option '<path>': expected <valid values>, got <value>`.
+
 
 | Param | Type |
 | --- | --- |
@@ -75,23 +84,24 @@
 >  of arguments for the check-outdated CLI.
 > 
 >  Note:
->  - All values under `options.checkoutdated` (columns, depth, global, minage, minagepatch,
->    preferwanted, types, ignore, opts)
->    are passed **as-is** to the third-party tool `checkoutdated`.
->  - No validation of these values is performed here, because:
->      1. Validating columns or other flags would require keeping in sync with
->         `checkoutdated` versions, which is impractical.
->      2. The third-party tool is responsible for handling invalid inputs.
+>  - Without `options`, the options of `task` are validated by
+>    [getTaskOptions](#module_grunt-check-outdated/options/checkoutdated.getTaskOptions)
+>    before any argument is built (#98).
+>  - `options`, if given, must be a result of `getTaskOptions`; it is not
+>    validated again.
+>  - Column names, update types and the content of `checkoutdated.opts`
+>    are passed on unchanged; check-outdated validates them.
 >  - Responsibility of `toArgs` is only to consistently transform the merged task options
 >    into CLI arguments for the spawn call.
 
-**Returns**: <code>Promise.&lt;Object&gt;</code> - resolves with `{ args, opts }`  
+**Returns**: <code>Promise.&lt;Object&gt;</code> - resolves with `{ args, opts }`; rejects with
+         the TypeError of `getTaskOptions` if an option has an invalid value  
 
 | Param | Type | Description |
 | --- | --- | --- |
 | grunt | <code>grunt</code> |  |
 | task | <code>grunt.task</code> |  |
-| [options] | <code>Object</code> | optional pre-merged task options |
+| [options] | <code>Object</code> | optional task options, as returned by `getTaskOptions` |
 
 
 <!-- markdownlint-disable-file -->

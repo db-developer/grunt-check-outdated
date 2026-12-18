@@ -45,6 +45,15 @@ This file records every change that affects users of the package, including chan
   plugin, untested and at your own risk; the option `checkoutdated.opts`
   passes arguments this plugin does not know yet. The package no longer
   has `dependencies` (#101)
+- **Breaking:** the task checks its options before it starts
+  check-outdated and fails with `Invalid option '<option>': expected
+  <valid values>, got <value>` on an invalid value, instead of ignoring it
+  or passing it on. Strings are not converted (`dryrun: "false"` fails
+  instead of starting a dry run); `checkoutdated.columns: [ ]` fails
+  instead of passing `--columns ""`. Options that are `undefined` or `null`
+  get their default (before, `cwd: null` failed and `columns: null` dropped
+  `--columns`), and unknown keys are ignored, also when they hold a
+  function. The README lists the valid values of every option (#98)
 - `CHANGELOG.md` says what it records and which conventions it follows,
   and the section `[Unreleased]` lists all six kinds of change of Keep a
   Changelog (#53)
