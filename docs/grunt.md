@@ -221,4 +221,4 @@ Please file an issue on
 
 [\[TOP\]](#grunt-tasks) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-17 22:03" } -->
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-18 14:55" } -->

@@ -29,3 +29,5 @@ The AI tools supported the following activities:
 - Maintaining consistency between business logic and runtime behavior
 
 [\[TOP\]](#ai-assisted-development-report) • [\[AGENTS\]](AGENTS.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
+
+<!-- template version: 2026-12-16 09:49 -->
