@@ -16,7 +16,7 @@ const checkoutdated = require( "./checkoutdated" );
 /**
  *  Registers the `check_outdated` multitask with Grunt.
  *
- *  This function is the main entry point to integrate `grunt-call-rollup`
+ *  This function is the main entry point to integrate `grunt-check-outdated`
  *  into a Gruntfile. Internally, it forwards to
  *  [chkoutdated.registerMultiTask]{@link module:grunt-check-outdated/tasks/checkoutdated.registerMultiTask}.
  *

@@ -9,7 +9,7 @@
 
 ### grunt-check-outdated/options.toArgs(grunt, task) ⇒ <code>Promise.&lt;Object&gt;</code> \| <code>Array.&lt;strings&gt;</code> \| <code>Array.&lt;any&gt;</code>
 > Converts task-specific options for the `check_outdated` task into
->  a plain options object used for executing Rollup.
+>  the arguments of the `check-outdated` command line.
 > 
 >  This is a re-export of function [toArgs](checkoutdated.md#module_grunt-check-outdated/options/checkoutdated.toArgs)
 >  published by module [options/chkoutdated](checkoutdated.md#module_grunt-check-outdated/options/checkoutdated)

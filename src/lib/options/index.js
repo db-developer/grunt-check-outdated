@@ -16,7 +16,7 @@ const checkoutdated = require( "./checkoutdated" );
 
 /**
  *  Converts task-specific options for the `check_outdated` task into
- *  a plain options object used for executing Rollup.
+ *  the arguments of the `check-outdated` command line.
  *
  *  This is a re-export of function [toArgs]{@link module:grunt-check-outdated/options/checkoutdated.toArgs}
  *  published by module [options/chkoutdated]{@link module:grunt-check-outdated/options/checkoutdated}
