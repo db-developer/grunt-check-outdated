@@ -8,7 +8,7 @@ module.exports  = function ( grunt, options ) {
     build: {
       files: [
         {
-          src:  [ "*.md", "!CODEFOCONDUCT.md", "!package.json", "LICENSE" ],
+          src:  [ "*.md", "!AGENTS.md", "!CODE_OF_CONDUCT.md", "!package.json", "LICENSE" ],
           dest: `${ options.BUILDDIR }/`
         },{
           expand: true,
