@@ -41,7 +41,8 @@ module.exports = function( grunt ) {
 
   grunt.registerTask( strings.BUILDRO, [ strings.ROLLUP  ]);
 
-  // run lint and the tests with coverage (without copying test templates)
+  // run coverage: like test, without the check for outdated dependencies
+  // and without copying test templates
   grunt.registerTask( strings.COVERAGE, [ strings.ESLINT, strings.CLEAN, strings.MKDIR,
                                           strings.NYCMOCHA ]);
 
@@ -54,7 +55,8 @@ module.exports = function( grunt ) {
   // run docs
   grunt.registerTask( strings.DOCS,    [ strings.ESLINT, strings.JSDOC2MD ]);
 
-  // run test
-  grunt.registerTask( strings.TEST,    [ strings.ESLINT, strings.CLEAN, strings.MKDIR,
+  // run test: fails on an outdated dependency first (call_npm:outdated, #84)
+  grunt.registerTask( strings.TEST,    [ `${ strings.CALL_NPM }:outdated`,
+                                         strings.ESLINT, strings.CLEAN, strings.MKDIR,
                                          `${ strings.COPY }:test`, strings.NYCMOCHA ]);
 };
