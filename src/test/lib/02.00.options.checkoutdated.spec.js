@@ -113,6 +113,35 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
         });
       });
     });
+    // #97: the options 'node.exec' and 'node.options' are taken over
+    describe( "should take over the option 'node' (#97)", function () {
+      const node = { exec: "/some/where/node", options: [ "--inspect", "--trace-warnings" ]};
+      const task = { options: () => ({ node }) };
+
+      it( "with 'node.exec' and 'node.options'", function () {
+          const value = chkoutdt.getTaskOptions( task );
+          expect( value.node ).to.eql( node );
+      });
+      it( "and 'toArgs' resolves with 'node.exec' and 'node.options' before the path of check-outdated", async function () {
+          const value = await chkoutdt.toArgs( env.grunt, task );
+          expect( value.opts.node.exec ).to.be( node.exec );
+          expect( value.args.slice( 0, 3 )).to.eql([ ...node.options, chkoutdt.getCheckOutdatedPath() ]);
+      });
+      it( "and does not change the input", async function () {
+          await chkoutdt.toArgs( env.grunt, task );
+          expect( node ).to.eql({ exec: "/some/where/node", options: [ "--inspect", "--trace-warnings" ]});
+      });
+    });
+    [[ "not set", { }],
+     [ "undefined", { node: undefined }],
+     [ "null",      { node: null      }]].forEach(([ label, taskopts ]) => {
+      it( `should run 'process.execPath' without node options if 'node' is ${ label } (#97)`, async function () {
+          const task  = { options: () => taskopts };
+          const value = await chkoutdt.toArgs( env.grunt, task );
+          expect( value.opts.node.exec ).to.be( process.execPath );
+          expect( value.args[ 0 ]).to.be( chkoutdt.getCheckOutdatedPath());
+      });
+    });
   });
   describe( "Testing function 'toArgs' of module 'options/checkoutdated'", () => {
     it( "should be callable without parameter 'grunt' {grunt} but get rejected", ( done ) => {

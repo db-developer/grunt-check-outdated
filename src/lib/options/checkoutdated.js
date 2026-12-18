@@ -136,7 +136,7 @@ module.exports.getTaskOptions = function getTaskOptions( task ) {
                                        checkopts.ignore ?? {});
 
   const  options      = Object.assign( module.exports.getOptions(), taskopts );
-         options.node = { };
+         options.node = taskopts.node ?? { };               // not set or null: defaults (#97)
          options.checkoutdated = chkoutdated;
          options.checkoutdated.ignore = chkignore;
   return options;

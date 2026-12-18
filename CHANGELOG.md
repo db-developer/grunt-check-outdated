@@ -54,6 +54,9 @@ This file records every change that affects users of the package, including chan
   `checkoutdated: null`, runs with the default options instead of failing
   with `TypeError: Cannot read properties of undefined (reading 'ignore')`
   (#96)
+- The options `node.exec` and `node.options` take effect; the task
+  discarded them and always ran `process.execPath` without node options
+  (#97)
 
 ## [2.1.1] - 2026-12-11
 
