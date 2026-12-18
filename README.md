@@ -9,7 +9,7 @@ This plugin is a grunt wrapper for [check-outdated](https://www.npmjs.com/packag
 [![Built with Grunt](https://cdn.gruntjs.com/builtwith.svg)](https://gruntjs.com/)
 ![Build & Test](https://github.com/db-developer/grunt-check-outdated/actions/workflows/ci.yml/badge.svg)
 [![codecov](https://codecov.io/gh/db-developer/grunt-check-outdated/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/grunt-check-outdated)
-[![check-outdated](https://img.shields.io/npm/dependency-version/grunt-check-outdated/check-outdated?color=E67E22)](https://www.npmjs.com/package/check-outdated)
+[![check-outdated](https://img.shields.io/npm/dependency-version/grunt-check-outdated/peer/check-outdated?color=E67E22)](https://www.npmjs.com/package/check-outdated)
 
 [\[BOTTOM\]](#versioning) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
@@ -36,7 +36,17 @@ This plugin is a grunt wrapper for [check-outdated](https://www.npmjs.com/packag
 ## requirements ##
 
 - Node.js \>= 24
-- Grunt 1.x
+- Grunt \>= 1.0.0
+- [check-outdated](https://www.npmjs.com/package/check-outdated) \>= 3.0.0
+
+Grunt and check-outdated are peer dependencies: your project chooses
+their versions, and npm installs them if they are missing. The lower
+bounds above are the oldest versions this plugin was tested with. Newer
+versions, also new major versions, are allowed but not tested; you use
+them at your own risk. If a newer check-outdated offers an argument that
+this plugin does not know yet, pass it with the option
+[`checkoutdated.opts`](#usage): its content is appended unchanged to the
+command line.
 
 ## getting started ##
 
@@ -142,8 +152,9 @@ The public interface of the plugin is:
   turned into
 - the documented behavior: the task fails if `check-outdated` reports
   outdated dependencies or cannot be run
-- the supported Node.js version (`engines` in `package.json`) and Grunt
-  version
+- the supported Node.js version (`engines` in `package.json`) and the
+  lowest supported versions of Grunt and `check-outdated`
+  (`peerDependencies` in `package.json`)
 
 Not part of the public interface:
 
@@ -155,15 +166,17 @@ Changes are classified as follows:
 - **Major:** removing or renaming the task or an option; changing a
   documented default; changing the command line flag an option is turned
   into; making the task fail where it succeeded before, or the other way
-  round; raising the minimum Node.js or Grunt version; a major update of
-  `check-outdated` that removes or changes options the task passes on.
+  round; raising the minimum Node.js, Grunt or `check-outdated` version
+  (the lower bound of a peer dependency); moving a package from
+  `dependencies` to `peerDependencies`.
 - **Minor:** new options (for example for a new flag of `check-outdated`),
   additional accepted values for an option; marking an option as
   deprecated without removing it.
 - **Patch:** bug fixes that restore documented behavior; documentation;
   internal changes in `src/lib/` and changes to build and tests that leave
-  the public interface unchanged; updates of `devDependencies`; updates of
-  `check-outdated` within the range in `package.json`.
+  the public interface unchanged; updates of `devDependencies`. A new
+  version of `check-outdated` needs no release of this plugin, unless the
+  plugin itself has to change.
 - In doubt, a change is major.
 
 [\[TOP\]](#grunt-check-outdated) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)

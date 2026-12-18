@@ -3,10 +3,10 @@
 [\[BOTTOM\]](#feedback) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
 This page lists the frameworks and tools that `grunt-check-outdated` uses.
-`check-outdated` is the only runtime dependency. Grunt is provided by the
-project that loads the plugin with `grunt.loadNpmTasks()`; it is not a
-peer dependency, and this repository lists it as a devDependency. All
-other tools are devDependencies.
+`check-outdated` and Grunt are peer dependencies: the project that loads
+the plugin with `grunt.loadNpmTasks()` provides them, and this repository
+also lists them as devDependencies. All other tools are devDependencies.
+The package has no `dependencies`.
 
 ## Runtime
 
@@ -15,7 +15,8 @@ other tools are devDependencies.
 Reports outdated dependencies and ends with exit code 1 if there is one.
 The task passes its options to the command line of `check-outdated`: it
 resolves `check-outdated/check-outdated.js` and starts it with `node`. It
-is not bundled and is loaded from `node_modules` at run time.
+is not bundled and is loaded from `node_modules` of the project at run
+time.
 
 ## Build and test
 

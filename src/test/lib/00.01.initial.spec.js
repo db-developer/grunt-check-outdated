@@ -74,4 +74,28 @@ describe( "00.01.initial.spec.js", () => {
         assert.deepStrictEqual( copied, [ ], `Copied into build/: ${ copied.join( ", " )}` );
     });
   });
+  describe( "Testing the peer dependencies (#101).", () => {
+    const grunt    = require( "grunt" );
+    const pkg      = require( "../../../package.json" );
+    const jsonfile = require( "../../../.config/grunt/jsonfile.js" );
+    const merge    = jsonfile( grunt, { BUILDDIR: "build" }).build.merge;
+
+    it( "package.json declares check-outdated and grunt as peer dependencies, open upwards", () => {
+        assert.deepStrictEqual( pkg.peerDependencies, { "check-outdated": ">=3.0.0", "grunt": ">=1.0.0" });
+    });
+    it( "check-outdated is a devDependency, not a dependency", () => {
+        assert.strictEqual(( pkg.dependencies || { })[ "check-outdated" ], undefined );
+        assert.strictEqual( typeof pkg.devDependencies[ "check-outdated" ], "string" );
+    });
+    it( "jsonfile:build keeps peerDependencies in build/package.json", () => {
+        assert.ok( !Object.prototype.hasOwnProperty.call( merge, "peerDependencies" ),
+                   "jsonfile:build removes peerDependencies" );
+    });
+    it( "jsonfile:build still removes scripts and devDependencies", () => {
+        assert.ok( Object.prototype.hasOwnProperty.call( merge, "scripts" ));
+        assert.strictEqual( merge.scripts, undefined );
+        assert.ok( Object.prototype.hasOwnProperty.call( merge, "devDependencies" ));
+        assert.strictEqual( merge.devDependencies, undefined );
+    });
+  });
 });
