@@ -23,4 +23,37 @@ describe( "00.01.initial.spec.js", () => {
         }, undefined, "Missing package 'check-outdated'" );
     });
   });
+  describe( "Testing the content of build/ (#76).", () => {
+    const path     = require( "path" );
+    const grunt    = require( "grunt" );
+    const copy     = require( "../../../.config/grunt/copy.js" );
+    const config   = copy( grunt, { BUILDDIR: "build", DOCSDIR: "docs", TASKSDIR: "src/tasks" });
+    const excluded = [ "AGENTS.md", "CODE_OF_CONDUCT.md" ];
+
+    /**
+     *  Returns the paths, relative to build/, that copy:build writes.
+     *
+     *  @returns {Array<string>} the destination paths
+     */
+    function copiedPaths( ) {
+      const paths = [ ];
+      for ( const entry of config.build.files ) {
+            const cwd   = entry.expand ? ( entry.cwd || "." ) : ".";
+            const files = grunt.file.expand({ cwd, filter: entry.filter || "isFile" }, entry.src );
+            for ( const file of files ) {
+                  const name = entry.expand && entry.flatten ? path.basename( file ) : file;
+                  paths.push( path.posix.relative( "build", path.posix.join( entry.dest, name )));
+            }
+      }
+      return paths;
+    }
+
+    it( "copy:build copies something", () => {
+        assert.ok( copiedPaths( ).length > 0, "copy:build copies nothing" );
+    });
+    it( "copy:build copies neither AGENTS.md nor CODE_OF_CONDUCT.md", () => {
+        const copied = copiedPaths( ).filter(( file ) => excluded.includes( file ));
+        assert.deepStrictEqual( copied, [ ], `Copied into build/: ${ copied.join( ", " )}` );
+    });
+  });
 });
