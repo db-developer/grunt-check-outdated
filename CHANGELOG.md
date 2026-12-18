@@ -12,13 +12,7 @@ This file records every change that affects users of the package, including chan
 
 ### Changed
 
-- **Breaking:** `check-outdated` and `grunt` are peer dependencies, open
-  upwards (`check-outdated >=3.0.0`, `grunt >=1.0.0`). Your project
-  chooses their versions; npm installs them if they are missing. Newer
-  versions, also new major versions, run without a release of this
-  plugin, untested and at your own risk; the option `checkoutdated.opts`
-  passes arguments this plugin does not know yet. The package no longer
-  has `dependencies` (#101)
+- No changes yet
 
 ### Deprecated
 
@@ -36,7 +30,7 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
-## [2.1.2] - \<date\>
+## [3.0.0] - \<date\>
 
 ### Added
 
@@ -44,6 +38,13 @@ This file records every change that affects users of the package, including chan
 
 ### Changed
 
+- **Breaking:** `check-outdated` and `grunt` are peer dependencies, open
+  upwards (`check-outdated >=3.0.0`, `grunt >=1.0.0`). Your project
+  chooses their versions; npm installs them if they are missing. Newer
+  versions, also new major versions, run without a release of this
+  plugin, untested and at your own risk; the option `checkoutdated.opts`
+  passes arguments this plugin does not know yet. The package no longer
+  has `dependencies` (#101)
 - `CHANGELOG.md` says what it records and which conventions it follows,
   and the section `[Unreleased]` lists all six kinds of change of Keep a
   Changelog (#53)
