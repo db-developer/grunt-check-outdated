@@ -54,7 +54,7 @@
     "grunt-nyc-mocha": "^2.0.2",
     "load-grunt-config": "^4.0.1",
     "load-grunt-tasks": "^5.1.0",
-    "rollup": "^5.0.3"
+    "rollup": "^5.0.4"
   },
   "dependencies": {
     "check-outdated": "^3.0.0"
