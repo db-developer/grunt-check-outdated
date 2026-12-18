@@ -48,6 +48,13 @@ This file records every change that affects users of the package, including chan
   and the API pages document internal modules that the package ships only
   as a bundle. The links from `README.md` lead to the repository (#86)
 
+### Fixed
+
+- A target without the option `checkoutdated`, or with
+  `checkoutdated: null`, runs with the default options instead of failing
+  with `TypeError: Cannot read properties of undefined (reading 'ignore')`
+  (#96)
+
 ## [2.1.1] - 2026-12-11
 
 ### Changed

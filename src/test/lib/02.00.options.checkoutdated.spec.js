@@ -95,6 +95,24 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
           expect( value.cwd === process.cwd()).to.be.ok();
       });
     });
+    // #96: a target without the option 'checkoutdated' runs with all defaults
+    [[ "not set", { }],
+     [ "undefined", { checkoutdated: undefined }],
+     [ "null",      { checkoutdated: null      }]].forEach(([ label, taskopts ]) => {
+      describe( `should return the defaults if 'checkoutdated' is ${ label } (#96)`, function () {
+        const task = { options: () => taskopts };
+
+        it( "with the default 'checkoutdated' options", function () {
+            const value = chkoutdt.getTaskOptions( task );
+            const ignore = chkoutdt.getChkOutdatedIgnoreOptions();
+            expect( value.checkoutdated ).to.eql({ ...chkoutdt.getChkOutdatedOptions(), ignore });
+        });
+        it( "and 'toArgs' resolves with the default arguments", async function () {
+            const value = await chkoutdt.toArgs( env.grunt, task );
+            expect( value.args.slice( 1 )).to.eql([ "--columns", "name,current,wanted,latest" ]);
+        });
+      });
+    });
   });
   describe( "Testing function 'toArgs' of module 'options/checkoutdated'", () => {
     it( "should be callable without parameter 'grunt' {grunt} but get rejected", ( done ) => {

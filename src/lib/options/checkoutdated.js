@@ -130,12 +130,10 @@ module.exports.getOptions = function getOptions() {
  */
 module.exports.getTaskOptions = function getTaskOptions( task ) {
   const  taskopts     = structuredClone( task.options());
-  const  chkoutdated  = Object.assign( module.exports.getChkOutdatedOptions(),
-                                       /* istanbul ignore next */
-                                       taskopts.checkoutdated || {});
+  const  checkopts    = taskopts.checkoutdated ?? {};       // not set or null: defaults (#96)
+  const  chkoutdated  = Object.assign( module.exports.getChkOutdatedOptions(), checkopts );
   const  chkignore    = Object.assign( module.exports.getChkOutdatedIgnoreOptions(),
-                                       /* istanbul ignore next */
-                                       taskopts.checkoutdated.ignore || {});
+                                       checkopts.ignore ?? {});
 
   const  options      = Object.assign( module.exports.getOptions(), taskopts );
          options.node = { };
