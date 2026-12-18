@@ -41,7 +41,9 @@ with `node` through `grunt.util.spawn`.
   real Grunt task object. Do not change it.
 - Every tool builds into `build/`: Rollup bundles `src/lib/index.js` into
   `build/lib/index.js` (CommonJS, minified, inline source map; `fs` and
-  `path` stay external). `src/tasks/*.js` is copied into `build/tasks/`,
+  `path` stay external). The task `call_rollup` of `grunt-call-rollup`
+  runs it with `.config/rollup/rollup.config.cjs`; the input and output
+  file come from `.config/grunt/call_rollup.js`. `src/tasks/*.js` is copied into `build/tasks/`,
   together with `AI.md`, `CHANGELOG.md`, `LICENSE`, `README.md` and a
   `build/package.json` without `devDependencies`, `peerDependencies` and
   `scripts`. `build/` is the package root. `grunt dist` packs it into
