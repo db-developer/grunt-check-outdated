@@ -26,9 +26,11 @@ describe( "00.01.initial.spec.js", () => {
   describe( "Testing the content of build/ (#76).", () => {
     const path     = require( "path" );
     const grunt    = require( "grunt" );
+    const pkg      = require( "../../../package.json" );
     const copy     = require( "../../../.config/grunt/copy.js" );
     const config   = copy( grunt, { BUILDDIR: "build", DOCSDIR: "docs", TASKSDIR: "src/tasks" });
     const excluded = [ "AGENTS.md", "CODE_OF_CONDUCT.md" ];
+    const internal = ( entry ) => entry === "AGENTS.md" || entry === "docs" || entry.startsWith( "docs/" );
 
     /**
      *  Returns the paths, relative to build/, that copy:build writes.
@@ -53,6 +55,14 @@ describe( "00.01.initial.spec.js", () => {
     });
     it( "copy:build copies neither AGENTS.md nor CODE_OF_CONDUCT.md", () => {
         const copied = copiedPaths( ).filter(( file ) => excluded.includes( file ));
+        assert.deepStrictEqual( copied, [ ], `Copied into build/: ${ copied.join( ", " )}` );
+    });
+    it( "'files' in package.json lists no contributor material (AGENTS.md, docs/) (#86)", () => {
+        const listed = pkg.files.filter( internal );
+        assert.deepStrictEqual( listed, [ ], `Listed in 'files' of package.json: ${ listed.join( ", " )}` );
+    });
+    it( "copy:build copies no contributor material (AGENTS.md, docs/) (#86)", () => {
+        const copied = copiedPaths( ).filter( internal );
         assert.deepStrictEqual( copied, [ ], `Copied into build/: ${ copied.join( ", " )}` );
     });
   });
