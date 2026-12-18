@@ -25,6 +25,12 @@ All notable changes to this project will be documented in this file.
 
 - No changes yet
 
+### Removed
+
+- The package no longer contains `docs/`: the guides address contributors,
+  and the API pages document internal modules that the package ships only
+  as a bundle. The links from `README.md` lead to the repository (#86)
+
 ## [2.1.1] - 2026-12-11
 
 ### Changed
