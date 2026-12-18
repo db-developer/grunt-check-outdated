@@ -45,10 +45,13 @@ with `node` through `grunt.util.spawn`.
   runs it with `.config/rollup/rollup.config.cjs`; the input and output
   file come from `.config/grunt/call_rollup.js`. `src/tasks/*.js` is copied into `build/tasks/`,
   together with `AI.md`, `CHANGELOG.md`, `LICENSE`, `README.md` and a
-  `build/package.json` without `devDependencies`, `peerDependencies` and
-  `scripts`. `build/` is the package root. `grunt dist` packs it into
-  `dist/*.tgz`. No build results belong in the project root.
-- `check-outdated` is the only runtime dependency.
+  `build/package.json` without `devDependencies` and `scripts`; it keeps
+  `peerDependencies`. `build/` is the package root. `grunt dist` packs it
+  into `dist/*.tgz`. No build results belong in the project root.
+- The package has no `dependencies`. `check-outdated` (`>=3.0.0`) and
+  `grunt` (`>=1.0.0`) are `peerDependencies`, open upwards, and also
+  devDependencies (rule: note `strict grunt plugin conventions`, section
+  "Tools and peer dependencies", in the knowledge-base vault).
 
 ---
 
