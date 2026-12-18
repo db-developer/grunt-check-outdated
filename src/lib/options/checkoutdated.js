@@ -11,6 +11,8 @@
  */
 "use strict";
 
+const util = require( "util" );
+
 /**
  *  Stringtable initializer
  *  @ignore
@@ -80,6 +82,7 @@ module.exports.getChkOutdatedOptions = function getChkOutdatedOptions() {
     global:       false,
     minage:       false,
     minagepatch:  false,
+    opts:         [ ],
     preferwanted: false,
     types:        [ ]
   };
@@ -108,37 +111,137 @@ module.exports.getChkOutdatedIgnoreOptions = function getChkOutdatedIgnoreOption
 module.exports.getOptions = function getOptions() {
   return {
     cwd:              process.cwd(),    // working directory for check-outdated run
-    dryrun:           false             // dry run - do nothing just print cmd line
+    dryrun:           false,            // dry run - do nothing just print cmd line
+    quiet:            false             // no output of check-outdated
   };
+}
+
+/**
+ *  Returns whether `value` is a non-empty string.
+ *  @ignore
+ */
+function _isNonEmptyString( value ) {
+  return ( typeof value === "string" ) && ( value.length > 0 );
+}
+
+/**
+ *  The kinds of option values: the valid values (for the error message)
+ *  and the test for them (#98).
+ *  @ignore
+ */
+const _KINDS = {
+  boolean:  { expected: "true or false",
+              test:     ( value ) => typeof value === "boolean" },
+  string:   { expected: "a non-empty string",
+              test:     _isNonEmptyString },
+  strings:  { expected: "an array of non-empty strings",
+              test:     ( value ) => Array.isArray( value ) && value.every( _isNonEmptyString ) },
+  columns:  { expected: "a non-empty array of non-empty strings",
+              test:     ( value ) => Array.isArray( value ) && ( value.length > 0 ) &&
+                                     value.every( _isNonEmptyString ) },
+  count:    { expected: "a non-negative integer or false",
+              test:     ( value ) => ( value === false ) || ( Number.isInteger( value ) && ( value >= 0 )) }
+};
+
+/**
+ *  Returns the error for an invalid option value.
+ *  @ignore
+ */
+function _invalid( path, expected, value ) {
+  return new TypeError( `Invalid option '${ path }': expected ${ expected }, got ${ util.inspect( value )}` );
+}
+
+/**
+ *  Returns whether `value` means "not set" (`undefined` or `null`).
+ *  @ignore
+ */
+function _isUnset( value ) {
+  return ( value === undefined ) || ( value === null );
+}
+
+/**
+ *  Returns the option object `value`; `{ }` if it is not set.
+ *  Throws a TypeError if it is no plain object.
+ *  @ignore
+ */
+function _object( value, path ) {
+  if ( _isUnset( value )) { return { }; }
+  const proto = ( typeof value === "object" ) ? Object.getPrototypeOf( value ) : undefined;
+  if (( proto !== Object.prototype ) && ( proto !== null )) {
+        throw _invalid( path, "an object", value );
+  }
+  return value;
+}
+
+/**
+ *  Copies the known keys of `schema` from `source` into `defaults`, after
+ *  checking their values. Unset values keep the default, unknown keys of
+ *  `source` are ignored, arrays are copied.
+ *  @ignore
+ */
+function _take( source, prefix, defaults, schema ) {
+  for ( const [ key, kind ] of Object.entries( schema )) {
+        const value = source[ key ];
+        if ( _isUnset( value )) { continue; }
+        if ( ! _KINDS[ kind ].test( value )) {
+              throw _invalid( `${ prefix }${ key }`, _KINDS[ kind ].expected, value );
+        }
+        defaults[ key ] = Array.isArray( value ) ? [ ...value ] : value;
+  }
+  return defaults;
 }
 
 /**
  *  Returns grunt task specific options for 'check_outdated'.
  *
  *  Note:
- *  - Default options and configuration options have already been merged.
+ *  - The options of the task are validated as the knowledge-base note
+ *    'strict grunt plugin conventions', section "Option values", defines it
+ *    (#98): not set, `undefined` and `null` apply the default; unknown keys
+ *    are ignored and not passed on; any other invalid value throws.
+ *  - Column names and update types are not checked; check-outdated
+ *    validates them.
  *  - Array-valued options (notably `checkoutdated.columns`) are treated as
  *    *explicit overrides*:
  *      If the user specifies an array in the task configuration, it fully
  *      replaces the corresponding default array.
- *  - This behavior is intentional and allows users to precisely control
- *    which columns are emitted, without implicit completion or merging.
+ *  - The options of the task are not changed; the result holds copies.
  *
  *  @param  {grunt.task}  task
  *
  *  @return {Object}  'check_outdated' options for grunt task
+ *  @throws {TypeError} if an option has an invalid value, with the message
+ *          `Invalid option '<path>': expected <valid values>, got <value>`.
  */
 module.exports.getTaskOptions = function getTaskOptions( task ) {
-  const  taskopts     = structuredClone( task.options());
-  const  checkopts    = taskopts.checkoutdated ?? {};       // not set or null: defaults (#96)
-  const  chkoutdated  = Object.assign( module.exports.getChkOutdatedOptions(), checkopts );
-  const  chkignore    = Object.assign( module.exports.getChkOutdatedIgnoreOptions(),
-                                       checkopts.ignore ?? {});
+  const taskopts  = task.options();
+  const nodeopts  = _object( taskopts.node,          "node" );                 // #97
+  const checkopts = _object( taskopts.checkoutdated, "checkoutdated" );        // #96
+  const ignopts   = _object( checkopts.ignore,       "checkoutdated.ignore" );
 
-  const  options      = Object.assign( module.exports.getOptions(), taskopts );
-         options.node = taskopts.node ?? { };               // not set or null: defaults (#97)
-         options.checkoutdated = chkoutdated;
-         options.checkoutdated.ignore = chkignore;
+  const options   = _take( taskopts, "", module.exports.getOptions(), {
+                      cwd:                    "string",
+                      dryrun:                 "boolean",
+                      quiet:                  "boolean" });
+  options.node    = _take( nodeopts, "node.", { }, {
+                      exec:                   "string",
+                      options:                "strings" });
+  options.checkoutdated = _take( checkopts, "checkoutdated.", module.exports.getChkOutdatedOptions(), {
+                      exec:                   "string",
+                      columns:                "columns",
+                      depth:                  "count",
+                      minage:                 "count",
+                      minagepatch:            "count",
+                      global:                 "boolean",
+                      preferwanted:           "boolean",
+                      types:                  "strings",
+                      opts:                   "strings" });
+  options.checkoutdated.ignore = _take( ignopts, "checkoutdated.ignore.", module.exports.getChkOutdatedIgnoreOptions(), {
+                      prereleases:            "boolean",
+                      devdependencies:        "boolean",
+                      resolutiondependencies: "boolean",
+                      linkedpackages:         "boolean",
+                      packages:               "strings" });
   return options;
 }
 
@@ -147,20 +250,21 @@ module.exports.getTaskOptions = function getTaskOptions( task ) {
  *  of arguments for the check-outdated CLI.
  *
  *  Note:
- *  - All values under `options.checkoutdated` (columns, depth, global, minage, minagepatch,
- *    preferwanted, types, ignore, opts)
- *    are passed **as-is** to the third-party tool `checkoutdated`.
- *  - No validation of these values is performed here, because:
- *      1. Validating columns or other flags would require keeping in sync with
- *         `checkoutdated` versions, which is impractical.
- *      2. The third-party tool is responsible for handling invalid inputs.
+ *  - Without `options`, the options of `task` are validated by
+ *    [getTaskOptions]{@link module:grunt-check-outdated/options/checkoutdated.getTaskOptions}
+ *    before any argument is built (#98).
+ *  - `options`, if given, must be a result of `getTaskOptions`; it is not
+ *    validated again.
+ *  - Column names, update types and the content of `checkoutdated.opts`
+ *    are passed on unchanged; check-outdated validates them.
  *  - Responsibility of `toArgs` is only to consistently transform the merged task options
  *    into CLI arguments for the spawn call.
  *
  *  @param {grunt} grunt
  *  @param {grunt.task} task
- *  @param {Object} [options] optional pre-merged task options
- *  @return {Promise<Object>} resolves with `{ args, opts }`
+ *  @param {Object} [options] optional task options, as returned by `getTaskOptions`
+ *  @return {Promise<Object>} resolves with `{ args, opts }`; rejects with
+ *          the TypeError of `getTaskOptions` if an option has an invalid value
  */
 module.exports.toArgs = async function toArgs( grunt, task, options ) {
   if (( grunt === null ) || ( grunt === undefined )) {
@@ -291,13 +395,11 @@ module.exports.toArgs = async function toArgs( grunt, task, options ) {
     *  check-outdated:  Set additional options
     *                   This is an array where developers can pass options,
     *                   which are not covered by grunt-check-outdated.
+    *                   getTaskOptions makes it an array (default [ ], #98).
     */
-  if (( options.checkoutdated.opts ) &&
-      ( Array.isArray( options.checkoutdated.opts ))) {
-        options.checkoutdated.opts.forEach(( option ) => {
-          args.push( option );
-        });
-  }
+  options.checkoutdated.opts.forEach(( option ) => {
+    args.push( option );
+  });
 
   return retval;
 }

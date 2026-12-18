@@ -19,6 +19,7 @@ This plugin is a grunt wrapper for [check-outdated](https://www.npmjs.com/packag
   - [Requirements](#requirements)
   - [Getting started guide](#getting-started)
   - [Usage and examples](#usage)
+  - [Option values](#option-values)
   - [Versioning](#versioning)
 
 - Developers
@@ -80,7 +81,8 @@ the version pins in the "overrides" (npm) and "resolutions" (Yarn) fields
 of package.json. To turn this off, set
 `checkoutdated.ignore.resolutiondependencies` to `true`.
 
-Options hidden by a comment show default values.
+Options hidden by a comment show default values. The valid values of
+every option are listed in [option values](#option-values).
 
 ```javascript
 // file check_outdated.js
@@ -137,6 +139,52 @@ module.exports = function ( grunt, options ) {
     }
   };
 };
+```
+
+### option values ###
+
+The task checks every option before it starts check-outdated. An option
+that is not set, `undefined` or `null` gets its default (`null` resets a
+value set on the task level for one target). Keys the plugin does not
+know are ignored and not passed on. Any other value makes the task fail
+with `Invalid option '<option>': expected <valid values>, got <value>`.
+Strings are not converted: `"false"` is not `false`, `"5"` is not `5`.
+
+| Option | Valid values | Default | Result |
+| --- | --- | --- | --- |
+| `cwd` | a non-empty string | `process.cwd()` | working directory of check-outdated |
+| `dryrun` | `true`, `false` | `false` | `true`: only print the command line |
+| `quiet` | `true`, `false` | `false` | `true`: no output of check-outdated |
+| `node` | an object | `{ }` | its properties below |
+| `node.exec` | a non-empty string | `process.execPath` | the node executable |
+| `node.options` | an array of non-empty strings | none | node options before the path of check-outdated |
+| `checkoutdated` | an object | `{ }` | its properties below |
+| `checkoutdated.exec` | a non-empty string | `check-outdated.js` of the installed package | path to check-outdated |
+| `checkoutdated.columns` | a non-empty array of non-empty strings | `[ "name", "current", "wanted", "latest" ]` | `--columns` |
+| `checkoutdated.depth` | a non-negative integer, `false` | `false` | `--depth <n>`; `false`: no flag |
+| `checkoutdated.minage` | a non-negative integer, `false` | `false` | `--min-age <days>`; `false`: no flag |
+| `checkoutdated.minagepatch` | a non-negative integer, `false` | `false` | `--min-age-patch <days>`; `false`: no flag |
+| `checkoutdated.global` | `true`, `false` | `false` | `true`: `--global` |
+| `checkoutdated.preferwanted` | `true`, `false` | `false` | `true`: `--prefer-wanted` |
+| `checkoutdated.types` | an array of non-empty strings | `[ ]` | `--types`; `[ ]`: no flag |
+| `checkoutdated.opts` | an array of non-empty strings | `[ ]` | appended to the command line unchanged |
+| `checkoutdated.ignore` | an object | `{ }` | its properties below |
+| `checkoutdated.ignore.prereleases` | `true`, `false` | `false` | `true`: `--ignore-pre-releases` |
+| `checkoutdated.ignore.devdependencies` | `true`, `false` | `false` | `true`: `--ignore-dev-dependencies` |
+| `checkoutdated.ignore.resolutiondependencies` | `true`, `false` | `false` | `true`: `--ignore-resolution-dependencies` |
+| `checkoutdated.ignore.linkedpackages` | `true`, `false` | `false` | `true`: `--ignore-linked-packages` |
+| `checkoutdated.ignore.packages` | an array of non-empty strings | `[ ]` | `--ignore-packages`; `[ ]`: no flag |
+| any of the above | any other value | – | the task fails |
+
+Column names, update types and the content of `checkoutdated.opts` are
+not checked by the plugin; check-outdated validates them.
+
+A value from outside, e.g. from the environment, is always a string. The
+task rejects a string instead of guessing its meaning, and
+`Boolean( "false" )` is `true`. Convert the value to a boolean yourself:
+
+```javascript
+options: { dryrun: process.env.DRYRUN === "true" }   // only "true" turns the dry run on
 ```
 
 ## versioning ##
