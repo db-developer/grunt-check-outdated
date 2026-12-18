@@ -87,11 +87,9 @@ in `.config/grunt/*.js`.
   `src/test/**/*.spec.js`. Tests and coverage run in one pass (see
   Coverage). Use it instead of `npm test`. CI and the release workflow run
   it after `npm ci`; `package-lock.json` is committed.
-- The other plugins check for outdated dependencies with the task
-  `check_outdated` of this plugin. A plugin does not run itself in its own
-  build, so here `call_npm:outdated` runs the command line tool of the
-  installed runtime dependency `check-outdated`
-  (`npm exec --no -- check-outdated`).
+- Why `call_npm:outdated` runs instead of `check_outdated`, and how to
+  resolve or exclude an outdated dependency: `docs/grunt.md`, sections
+  "Tests fail on outdated dependencies" and "Deviations".
 - Coverage: `npx grunt coverage` (nyc with mocha; thresholds of 100 % for
   lines, statements, functions and branches, per file; reports in
   `dist/coverage/`). The same chain as `test` without `call_npm:outdated`
