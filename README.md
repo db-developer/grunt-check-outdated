@@ -28,6 +28,7 @@ This plugin is a grunt wrapper for [check-outdated](https://www.npmjs.com/packag
   - [NPM integration of grunt-check-outdated](docs/grunt.md#tasks)
   - [Frameworks used for testing, building, etc.](docs/frameworks.md)
   - [Obsidian vault and its plugins](docs/obsidian.md)
+  - [Design decisions and why the project deviates from common practice](docs/design-decisions.md)
   - [API of package grunt-check-outdated](docs/api.index.md)
 
 [Changelog](CHANGELOG.md)
