@@ -21,7 +21,10 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
   let env;
 
   // mocha waits for the hook, so no test runs before the test environment is resolved (#64)
-  before( async function () { env = await constants.env; });
+  before( function ( done ) {
+    constants.env.then(( value ) => { env = value; done(); })
+                 .catch(( error ) => { done( error ); });
+  });
 
   const chkoutdt = require( "../../lib/options/checkoutdated" );
 
@@ -86,46 +89,79 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
     before( function () { chkoutdt.getCheckOutdatedPath = () => { throw missing; }; });
     after( function () { chkoutdt.getCheckOutdatedPath = original; });
 
-    it( "should reject with the error of 'getCheckOutdatedPath'", async function () {
-        let error;
-        try { await chkoutdt.toArgs( env.grunt, { options: () => ({ }) }); } catch ( e ) { error = e; }
-        expect( error ).to.be( missing );
+    it( "should reject with the error of 'getCheckOutdatedPath'", function ( done ) {
+        chkoutdt.toArgs( env.grunt, { options: () => ({ }) })
+                .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                      ( error ) => {
+                        expect( error ).to.be( missing );
+                        done();
+                 })
+                .catch(( error ) => { done( error ); });
     });
-    it( "should not look for check-outdated if 'checkoutdated.exec' is set", async function () {
-        const exec  = "/some/where/check-outdated.js";
-        const value = await chkoutdt.toArgs( env.grunt, { options: () => ({ checkoutdated: { exec }}) });
-        expect( value.args[ 0 ]).to.be( exec );
+    it( "should not look for check-outdated if 'checkoutdated.exec' is set", function ( done ) {
+        const exec = "/some/where/check-outdated.js";
+        chkoutdt.toArgs( env.grunt, { options: () => ({ checkoutdated: { exec }}) })
+                .then(( value ) => {
+                        expect( value.args[ 0 ]).to.be( exec );
+                        done();
+                 })
+                .catch(( error ) => { done( error ); });
     });
   });
   describe( "Testing 'toArgs' with missing options (#111)", function () {
 
-    // returns the error 'toArgs' rejects with
-    async function rejection( ...args ) {
-      try { await chkoutdt.toArgs( ...args ); } catch ( error ) { return error; }
-      throw new Error( "Should be rejected!" );
+    // resolves with the error 'toArgs' rejects with
+    function rejection( ...args ) {
+      return chkoutdt.toArgs( ...args )
+                     .then(( value ) => { throw new Error( "Should be rejected!" ); },
+                           ( error ) => error );
     }
 
     [ undefined, null ].forEach(( value ) => {
-      it( `should use the options of the task if 'options' is ${ value }`, async function () {
-          const task   = { options: () => ({ checkoutdated: { global: true }}) };
-          const result = await chkoutdt.toArgs( env.grunt, task, value );
-          expect( result.args ).to.contain( "--global" );
+      it( `should use the options of the task if 'options' is ${ value }`, function ( done ) {
+          const task = { options: () => ({ checkoutdated: { global: true }}) };
+          chkoutdt.toArgs( env.grunt, task, value )
+                  .then(( result ) => {
+                          expect( result.args ).to.contain( "--global" );
+                          done();
+                   })
+                  .catch(( error ) => { done( error ); });
       });
-      it( `should reject with a TypeError if 'options' is missing and the task has the options ${ value }`, async function () {
-          expect( await rejection( env.grunt, { options: () => value })).to.be.a( TypeError );
+      it( `should reject with a TypeError if 'options' is missing and the task has the options ${ value }`, function ( done ) {
+          rejection( env.grunt, { options: () => value })
+            .then(( error ) => {
+                    expect( error ).to.be.a( TypeError );
+                    done();
+             })
+            .catch(( error ) => { done( error ); });
       });
-      it( `should reject with a TypeError if 'getTaskOptions' returns ${ value }`, async function () {
+      it( `should reject with a TypeError if 'getTaskOptions' returns ${ value }`, function ( done ) {
           const original = chkoutdt.getTaskOptions;
           chkoutdt.getTaskOptions = () => value;
-          try     { expect( await rejection( env.grunt, env.task )).to.be.a( TypeError ); }
-          finally { chkoutdt.getTaskOptions = original; }
+          rejection( env.grunt, env.task )
+            .finally(() => { chkoutdt.getTaskOptions = original; })
+            .then(( error ) => {
+                    expect( error ).to.be.a( TypeError );
+                    done();
+             })
+            .catch(( error ) => { done( error ); });
       });
     });
-    it( "should reject with a TypeError if 'options' is missing and the task has no function 'options'", async function () {
-        expect( await rejection( env.grunt, { })).to.be.a( TypeError );
+    it( "should reject with a TypeError if 'options' is missing and the task has no function 'options'", function ( done ) {
+        rejection( env.grunt, { })
+          .then(( error ) => {
+                  expect( error ).to.be.a( TypeError );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
-    it( "should reject with a TypeError if 'options' is no result of 'getTaskOptions'", async function () {
-        expect( await rejection( env.grunt, env.task, { })).to.be.a( TypeError );
+    it( "should reject with a TypeError if 'options' is no result of 'getTaskOptions'", function ( done ) {
+        rejection( env.grunt, env.task, { })
+          .then(( error ) => {
+                  expect( error ).to.be.a( TypeError );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
   });
   describe( "Testing function 'getOptions' of module 'options/checkoutdated'", function () {
@@ -192,9 +228,13 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
             const ignore = chkoutdt.getChkOutdatedIgnoreOptions();
             expect( value.checkoutdated ).to.eql({ ...chkoutdt.getChkOutdatedOptions(), ignore });
         });
-        it( "and 'toArgs' resolves with the default arguments", async function () {
-            const value = await chkoutdt.toArgs( env.grunt, task );
-            expect( value.args.slice( 1 )).to.eql([ "--columns", "name,current,wanted,latest" ]);
+        it( "and 'toArgs' resolves with the default arguments", function ( done ) {
+            chkoutdt.toArgs( env.grunt, task )
+                    .then(( value ) => {
+                            expect( value.args.slice( 1 )).to.eql([ "--columns", "name,current,wanted,latest" ]);
+                            done();
+                     })
+                    .catch(( error ) => { done( error ); });
         });
       });
     });
@@ -207,24 +247,36 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
           const value = chkoutdt.getTaskOptions( task );
           expect( value.node ).to.eql( node );
       });
-      it( "and 'toArgs' resolves with 'node.exec' and 'node.options' before the path of check-outdated", async function () {
-          const value = await chkoutdt.toArgs( env.grunt, task );
-          expect( value.opts.node.exec ).to.be( node.exec );
-          expect( value.args.slice( 0, 3 )).to.eql([ ...node.options, chkoutdt.getCheckOutdatedPath() ]);
+      it( "and 'toArgs' resolves with 'node.exec' and 'node.options' before the path of check-outdated", function ( done ) {
+          chkoutdt.toArgs( env.grunt, task )
+                  .then(( value ) => {
+                          expect( value.opts.node.exec ).to.be( node.exec );
+                          expect( value.args.slice( 0, 3 )).to.eql([ ...node.options, chkoutdt.getCheckOutdatedPath() ]);
+                          done();
+                   })
+                  .catch(( error ) => { done( error ); });
       });
-      it( "and does not change the input", async function () {
-          await chkoutdt.toArgs( env.grunt, task );
-          expect( node ).to.eql({ exec: "/some/where/node", options: [ "--inspect", "--trace-warnings" ]});
+      it( "and does not change the input", function ( done ) {
+          chkoutdt.toArgs( env.grunt, task )
+                  .then(( value ) => {
+                          expect( node ).to.eql({ exec: "/some/where/node", options: [ "--inspect", "--trace-warnings" ]});
+                          done();
+                   })
+                  .catch(( error ) => { done( error ); });
       });
     });
     [[ "not set", { }],
      [ "undefined", { node: undefined }],
      [ "null",      { node: null      }]].forEach(([ label, taskopts ]) => {
-      it( `should run 'process.execPath' without node options if 'node' is ${ label } (#97)`, async function () {
-          const task  = { options: () => taskopts };
-          const value = await chkoutdt.toArgs( env.grunt, task );
-          expect( value.opts.node.exec ).to.be( process.execPath );
-          expect( value.args[ 0 ]).to.be( chkoutdt.getCheckOutdatedPath());
+      it( `should run 'process.execPath' without node options if 'node' is ${ label } (#97)`, function ( done ) {
+          const task = { options: () => taskopts };
+          chkoutdt.toArgs( env.grunt, task )
+                  .then(( value ) => {
+                          expect( value.opts.node.exec ).to.be( process.execPath );
+                          expect( value.args[ 0 ]).to.be( chkoutdt.getCheckOutdatedPath());
+                          done();
+                   })
+                  .catch(( error ) => { done( error ); });
       });
     });
   });

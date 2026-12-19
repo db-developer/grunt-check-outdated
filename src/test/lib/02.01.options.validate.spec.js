@@ -24,7 +24,10 @@ describe( "02.01.options.validate.spec.js", function () {
   let env;
 
   // mocha waits for the hook, so no test runs before the test environment is resolved (#64)
-  before( async function () { env = await constants.env; });
+  before( function ( done ) {
+    constants.env.then(( value ) => { env = value; done(); })
+                 .catch(( error ) => { done( error ); });
+  });
 
   const chkoutdt = require( "../../lib/options/checkoutdated" );
 
@@ -167,7 +170,7 @@ describe( "02.01.options.validate.spec.js", function () {
         const value = optionsOf({ unknown: fn });
         expect( value ).not.to.have.property( "unknown" );
     });
-    it( "neither the input nor the defaults are changed", async function () {
+    it( "neither the input nor the defaults are changed", function ( done ) {
         const input = () => ({
           cwd: process.cwd(), dryrun: true, quiet: false,
           node: { exec: "/some/where/node", options: [ "--inspect" ]},
@@ -180,28 +183,40 @@ describe( "02.01.options.validate.spec.js", function () {
         });
         const taskopts = input();
         const task     = { options: () => taskopts };
-        const value    = await chkoutdt.toArgs( env.grunt, task );
-        value.opts.checkoutdated.columns.push( "latest" );
-        value.opts.node.options.push( "--trace-warnings" );
-        expect( taskopts ).to.eql( input());
-        expect( chkoutdt.getChkOutdatedOptions().columns ).to.eql( DEFAULT_COLUMNS );
+        chkoutdt.toArgs( env.grunt, task )
+                .then(( value ) => {
+                        value.opts.checkoutdated.columns.push( "latest" );
+                        value.opts.node.options.push( "--trace-warnings" );
+                        expect( taskopts ).to.eql( input());
+                        expect( chkoutdt.getChkOutdatedOptions().columns ).to.eql( DEFAULT_COLUMNS );
+                        done();
+                 })
+                .catch(( error ) => { done( error ); });
     });
   });
 
   describe( "Function 'toArgs' with invalid task options", function () {
-    it( "rejects with the TypeError before it builds any argument ('checkoutdated.columns' = [ ])", async function () {
+    it( "rejects with the TypeError before it builds any argument ('checkoutdated.columns' = [ ])", function ( done ) {
         const task = { options: () => ({ checkoutdated: { columns: [ ]}}) };
-        let   error;
-        try { await chkoutdt.toArgs( env.grunt, task ); } catch ( e ) { error = e; }
-        expect( error ).to.be.a( TypeError );
-        expect( error.message ).to.be( message( "checkoutdated.columns", KINDS.columns.expected, [ ]));
+        chkoutdt.toArgs( env.grunt, task )
+                .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                      ( error ) => {
+                        expect( error ).to.be.a( TypeError );
+                        expect( error.message ).to.be( message( "checkoutdated.columns", KINDS.columns.expected, [ ]));
+                        done();
+                 })
+                .catch(( error ) => { done( error ); });
     });
-    it( "rejects 'dryrun' = \"false\" instead of starting a dry run", async function () {
+    it( "rejects 'dryrun' = \"false\" instead of starting a dry run", function ( done ) {
         const task = { options: () => ({ dryrun: "false" }) };
-        let   error;
-        try { await chkoutdt.toArgs( env.grunt, task ); } catch ( e ) { error = e; }
-        expect( error ).to.be.a( TypeError );
-        expect( error.message ).to.be( message( "dryrun", KINDS.boolean.expected, "false" ));
+        chkoutdt.toArgs( env.grunt, task )
+                .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                      ( error ) => {
+                        expect( error ).to.be.a( TypeError );
+                        expect( error.message ).to.be( message( "dryrun", KINDS.boolean.expected, "false" ));
+                        done();
+                 })
+                .catch(( error ) => { done( error ); });
     });
   });
 });
