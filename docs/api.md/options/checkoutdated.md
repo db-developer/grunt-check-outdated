@@ -2,7 +2,10 @@
 <br><a name="module_grunt-check-outdated/options/checkoutdated"></a>
 
 ## grunt-check-outdated/options/checkoutdated
-> options/checkoutdated.js: grunt-check-outdated
+> src/lib/options/checkoutdated.js: grunt-check-outdated
+> 
+>  Validates the options of the task and converts them into the arguments of
+>  the check-outdated command line.
 
 
 * [grunt-check-outdated/options/checkoutdated](#module_grunt-check-outdated/options/checkoutdated)

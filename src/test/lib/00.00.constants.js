@@ -1,6 +1,20 @@
 /**
- *  © 2021, slashlib.org.
+ *  src/test/lib/00.00.constants.js: grunt-check-outdated
+ *
+ *  Test environment: runs the task check_outdated once with the Gruntfile of
+ *  this repository and provides grunt and the task context (env).
+ *
+ *//*
+ *  © 2021 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
+"use strict";
+
 const grunt = require( "grunt" );
 
 const name    = "check_outdated";

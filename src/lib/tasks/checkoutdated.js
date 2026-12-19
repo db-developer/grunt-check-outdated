@@ -1,10 +1,15 @@
 /**
- *  tasks/checkoutdated.js: grunt-check-outdated
+ *  src/lib/tasks/checkoutdated.js: grunt-check-outdated
+ *
+ *  Registers the multi-task check_outdated and runs check-outdated.
  *
  *  @module grunt-check-outdated/tasks/checkoutdated
  *
  *//*
- *  © 2021, db-developer.
+ *  © 2021 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
  *
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

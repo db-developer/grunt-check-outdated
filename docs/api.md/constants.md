@@ -2,7 +2,9 @@
 <br><a name="module_grunt-check-outdated/constants"></a>
 
 ## grunt-check-outdated/constants
-> lib/constants.js: grunt-check-outdated
+> src/lib/constants.js: grunt-check-outdated
+> 
+>  Name and description of the Grunt task.
 
 
 * [grunt-check-outdated/constants](#module_grunt-check-outdated/constants)

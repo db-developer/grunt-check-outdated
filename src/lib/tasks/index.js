@@ -1,10 +1,15 @@
 /**
- *	tasks/index.js: grunt-check-outdated/tasks
+ *  src/lib/tasks/index.js: grunt-check-outdated
+ *
+ *  Interface of the tasks modules.
  *
  *  @module grunt-check-outdated/tasks
  *
  *//*
- *  © 2021, db-developer.
+ *  © 2021 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
  *
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

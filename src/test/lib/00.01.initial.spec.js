@@ -1,9 +1,20 @@
 /**
- *  © 2021, slashlib.org.
+ *  src/test/lib/00.01.initial.spec.js: grunt-check-outdated
  *
  *  Initial tests - to be run in advance to any other test.
  *
- */ // use nodes default assertions
+ *//*
+ *  © 2021 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+"use strict";
+
+// use nodes default assertions
 const assert = require( "assert" );
 const constants = require( "./00.00.constants" );
 

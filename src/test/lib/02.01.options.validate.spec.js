@@ -1,9 +1,21 @@
 /**
- *  © 2026, db-developer.
+ *  src/test/lib/02.01.options.validate.spec.js: grunt-check-outdated
  *
- *  Validation of the task options (#98), as the knowledge-base note
- *  'strict grunt plugin conventions', section "Option values", defines it.
+ *  Tests for the validation of the task options in lib/options/checkoutdated.js
+ *  (#98), as the knowledge-base note 'strict grunt plugin conventions', section
+ *  "Option values", defines it.
+ *
+ *//*
+ *  © 2021 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
+"use strict";
+
 const util      = require( "util"      );
 const expect    = require( "expect.js" );
 const constants = require( "./00.00.constants" );
