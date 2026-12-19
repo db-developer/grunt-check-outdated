@@ -66,7 +66,7 @@ Setup the task configuration as described below (see usage) and run the task:
 
 <code>grunt check_outdated</code>
 
-Of cause, the task can be integrated into any complex build process.
+Of course, the task can be integrated into any complex build process.
 
 ## usage ##
 
