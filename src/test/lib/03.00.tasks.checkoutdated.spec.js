@@ -342,6 +342,22 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
         expect( await t.finished ).to.eql( [ false ] );
         expect( grunt.errors     ).to.eql( [ error ] );
     });
+    it( "should log what to do and call 'done( false )' if check-outdated is missing (#110)", async () => {
+        const original = checkoutdated.getCheckOutdatedPath;
+        const cause    = Object.assign( new Error( "resolve failed" ), { code: "MODULE_NOT_FOUND" });
+        const grunt    = gruntstub();
+        const t        = taskstub();
+        t.task.options = () => ({ });
+        checkoutdated.getCheckOutdatedPath = () => original(() => { throw cause; });
+        try {
+          tasks.createTaskFunction( grunt ).call( t.task );
+          expect( await t.finished ).to.eql( [ false ] );
+        }
+        finally { checkoutdated.getCheckOutdatedPath = original; }
+        expect( grunt.errors.length       ).to.be( 1 );
+        expect( grunt.errors[ 0 ].message ).to.be( "Cannot resolve the peer dependency 'check-outdated' (MODULE_NOT_FOUND). " +
+                                                   "Please run: \"npm install --save-dev check-outdated\"" );
+    });
     it( "should register a task function created by 'createTaskFunction'", async () => {
         let   callArgs;
         const grunt = gruntstub();

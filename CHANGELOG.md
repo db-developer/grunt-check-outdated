@@ -73,6 +73,10 @@ This file records every change that affects users of the package, including chan
 - The options `node.exec` and `node.options` take effect; the task
   discarded them and always ran `process.execPath` without node options
   (#97)
+- If check-outdated is not installed, the task fails with a message that
+  names the missing peer dependency and the command that installs it,
+  instead of `TypeError: Cannot read properties of undefined (reading
+  'fail')` (#110)
 
 ## [2.1.1] - 2026-12-11
 

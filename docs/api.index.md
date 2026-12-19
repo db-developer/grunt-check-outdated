@@ -9,7 +9,7 @@
 * [grunt-check-outdated/options](api.md/options/index.md#module_grunt-check-outdated/options)
     * [.toArgs(grunt, task)](api.md/options/index.md#module_grunt-check-outdated/options.toArgs) ⇒ <code>Promise.&lt;Object&gt;</code> \| <code>Array.&lt;strings&gt;</code> \| <code>Array.&lt;any&gt;</code>
 * [grunt-check-outdated/options/checkoutdated](api.md/options/checkoutdated.md#module_grunt-check-outdated/options/checkoutdated)
-    * [.getCheckOutdatedPath(grunt)](api.md/options/checkoutdated.md#module_grunt-check-outdated/options/checkoutdated.getCheckOutdatedPath) ⇒ <code>string</code>
+    * [.getCheckOutdatedPath([resolve])](api.md/options/checkoutdated.md#module_grunt-check-outdated/options/checkoutdated.getCheckOutdatedPath) ⇒ <code>string</code>
     * [.getChkOutdatedOptions()](api.md/options/checkoutdated.md#module_grunt-check-outdated/options/checkoutdated.getChkOutdatedOptions) ⇒ <code>object</code>
     * [.getChkOutdatedIgnoreOptions()](api.md/options/checkoutdated.md#module_grunt-check-outdated/options/checkoutdated.getChkOutdatedIgnoreOptions) ⇒ <code>object</code>
     * [.getOptions()](api.md/options/checkoutdated.md#module_grunt-check-outdated/options/checkoutdated.getOptions) ⇒ <code>Object</code>
