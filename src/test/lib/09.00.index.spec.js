@@ -1,17 +1,30 @@
 /**
- *  © 2021, slashlib.org.
+ *  src/test/lib/09.00.index.spec.js: grunt-check-outdated
+ *
+ *  Tests for lib/index.js
+ *
+ *//*
+ *  © 2021 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-const expect    = require( "expect.js"   );
+"use strict";
+
+const expect    = require( "expect.js" );
 const constants = require( "./00.00.constants" );
 
-describe( "09.00.index.spec.js - Testing module 'lib/index.js'", () => {
+describe( "09.00.index.spec.js", function () {
   // mocha waits for the hook, so no test runs before the test environment is resolved (#64)
-  before( async () => { await constants.env; });
+  before( async function () { await constants.env; });
 
-  const idx     = require( "../../lib/index" );
+  const idx = require( "../../lib/index" );
 
-  describe( "Testing exports of module 'index'", () => {
-    it( "Function 'registerMultiTask' should exist", () => {
+  describe( "Testing exports of module 'index'", function () {
+    it( "Function 'registerMultiTask' should exist", function () {
         expect( idx.registerMultiTask ).not.to.be( undefined  );
         expect( idx.registerMultiTask ).not.to.be( null       );
         expect( idx.registerMultiTask ).to.be.a(   "function" );

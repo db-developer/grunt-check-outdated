@@ -150,6 +150,12 @@ know are ignored and not passed on. Any other value makes the task fail
 with `Invalid option '<option>': expected <valid values>, got <value>`.
 Strings are not converted: `"false"` is not `false`, `"5"` is not `5`.
 
+Grunt merges the options of the task level and of a target only at the
+top level. A target that sets `node` or `checkoutdated` replaces the whole
+object of the task level: with `checkoutdated: { depth: 3 }` on the task
+level and `checkoutdated: { global: true }` on a target, the target runs
+without `--depth`. Repeat the properties the target needs.
+
 | Option | Valid values | Default | Result |
 | --- | --- | --- | --- |
 | `cwd` | a non-empty string | `process.cwd()` | working directory of check-outdated |

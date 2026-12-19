@@ -1,10 +1,16 @@
 /**
- *	options/checkoutdated.js: grunt-check-outdated
+ *  src/lib/options/checkoutdated.js: grunt-check-outdated
+ *
+ *  Validates the options of the task and converts them into the arguments of
+ *  the check-outdated command line.
  *
  *  @module grunt-check-outdated/options/checkoutdated
  *
  *//*
- *  © 2021, db-developer.
+ *  © 2021 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
  *
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

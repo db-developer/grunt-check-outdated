@@ -2,7 +2,9 @@
 <br><a name="module_grunt-check-outdated/options"></a>
 
 ## grunt-check-outdated/options
-> lib/options/index.js: grunt-check-outdated/options
+> src/lib/options/index.js: grunt-check-outdated
+> 
+>  Interface of the options modules.
 
 
 <br><a name="module_grunt-check-outdated/options.toArgs"></a>

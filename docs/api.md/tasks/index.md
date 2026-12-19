@@ -2,7 +2,9 @@
 <br><a name="module_grunt-check-outdated/tasks"></a>
 
 ## grunt-check-outdated/tasks
-> tasks/index.js: grunt-check-outdated/tasks
+> src/lib/tasks/index.js: grunt-check-outdated
+> 
+>  Interface of the tasks modules.
 
 
 <br><a name="module_grunt-check-outdated/tasks.registerMultiTask"></a>

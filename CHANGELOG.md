@@ -57,6 +57,10 @@ This file records every change that affects users of the package, including chan
 - `CHANGELOG.md` says what it records and which conventions it follows,
   and the section `[Unreleased]` lists all six kinds of change of Keep a
   Changelog (#53)
+- `LICENSE` names the copyright years 2021 - 2026, starting with the first
+  year of the project (#114)
+- The README says that a target which sets `node` or `checkoutdated`
+  replaces the whole object of the task level (#112)
 
 ### Removed
 

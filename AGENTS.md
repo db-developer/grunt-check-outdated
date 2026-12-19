@@ -33,9 +33,11 @@ with `node` through `grunt.util.spawn`.
   - `src/tasks/tasks.js`: the Grunt entry point. It delegates to `src/lib/`.
   - `src/lib/`: the internal implementation (task registration, options,
     the spawn of `check-outdated`).
-- Tests live in `src/test/lib/`. Optional templates live in
-  `src/test/templates/` (there are none yet); `grunt test` copies them into
-  `src/test/tmp/`, the folder for temporary working files.
+- Tests live in `src/test/lib/`. Templates live in `src/test/templates/`;
+  `grunt test` copies the files directly in it into `src/test/tmp/`, the
+  folder for temporary working files. `src/test/templates/e2e/Gruntfile.js`
+  holds the configurations of the end-to-end tests
+  (`10.01.plugin.e2e.spec.js`), which use it in place, always with `dryrun`.
 - `.config/grunt/check_outdated.js` is a test configuration: the test
   helper `src/test/lib/00.00.constants.js` runs the task with it to get a
   real Grunt task object. Do not change it.

@@ -1,61 +1,74 @@
 /**
- *  © 2020, slashlib.org.
+ *  src/test/lib/02.00.options.checkoutdated.spec.js: grunt-check-outdated
+ *
+ *  Tests for lib/options/checkoutdated.js
+ *
+ *//*
+ *  © 2021 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-const expect    = require( "expect.js"   );
+"use strict";
+
+const expect    = require( "expect.js" );
 const constants = require( "./00.00.constants" );
 
-describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/checkoutdated.js'", () => {
+describe( "02.00.options.checkoutdated.spec.js", function () {
   let env;
 
   // mocha waits for the hook, so no test runs before the test environment is resolved (#64)
-  before( async () => { env = await constants.env; });
+  before( async function () { env = await constants.env; });
 
   const chkoutdt = require( "../../lib/options/checkoutdated" );
 
-  describe( "Testing exports of module 'options/checkoutdated'", () => {
-    it( "Function 'getCheckOutdatedPath' should exist", () => {
+  describe( "Testing exports of module 'options/checkoutdated'", function () {
+    it( "Function 'getCheckOutdatedPath' should exist", function () {
         expect( chkoutdt.getCheckOutdatedPath ).not.to.be( undefined  );
         expect( chkoutdt.getCheckOutdatedPath ).not.to.be( null       );
         expect( chkoutdt.getCheckOutdatedPath ).to.be.a(   "function" );
     });
-    it( "Function 'getOptions' should exist", () => {
+    it( "Function 'getOptions' should exist", function () {
         expect( chkoutdt.getOptions     ).not.to.be( undefined  );
         expect( chkoutdt.getOptions     ).not.to.be( null       );
         expect( chkoutdt.getOptions     ).to.be.a(   "function" );
     });
-    it( "Function 'getTaskOptions' should exist", () => {
+    it( "Function 'getTaskOptions' should exist", function () {
         expect( chkoutdt.getTaskOptions ).not.to.be( undefined  );
         expect( chkoutdt.getTaskOptions ).not.to.be( null       );
         expect( chkoutdt.getTaskOptions ).to.be.a(   "function" );
     });
-    it( "Function 'toArgs' should exist", () => {
+    it( "Function 'toArgs' should exist", function () {
         expect( chkoutdt.toArgs         ).not.to.be( undefined  );
         expect( chkoutdt.toArgs         ).not.to.be( null       );
         expect( chkoutdt.toArgs         ).to.be.a(   "function" );
     });
   });
-  describe( "Testing function 'getCheckOutdatedPath' of module 'options/checkoutdated'", () => {
-    it( "should be callable without parameters", () => {
+  describe( "Testing function 'getCheckOutdatedPath' of module 'options/checkoutdated'", function () {
+    it( "should be callable without parameters", function () {
         expect(() => { chkoutdt.getCheckOutdatedPath(); }).not.to.throwException();
     });
-    it( "should return a path {string}", () => {
+    it( "should return a path {string}", function () {
         const value = chkoutdt.getCheckOutdatedPath();
         expect( value ).to.be.a( "string" );
     });
     // #110: a missing check-outdated ends with a message that says what to do
     [ undefined, null ].forEach(( resolve ) => {
-      it( `should return the path of the installed check-outdated if 'resolve' is ${ resolve } (#110)`, () => {
+      it( `should return the path of the installed check-outdated if 'resolve' is ${ resolve } (#110)`, function () {
           expect( chkoutdt.getCheckOutdatedPath( resolve )).to.be( require.resolve( "check-outdated/check-outdated.js" ));
       });
     });
-    it( "should pass the module path to 'resolve' and return its result (#110)", () => {
+    it( "should pass the module path to 'resolve' and return its result (#110)", function () {
         const calls = [ ];
         const value = chkoutdt.getCheckOutdatedPath(( id ) => { calls.push( id ); return "/some/where/check-outdated.js"; });
         expect( value ).to.be( "/some/where/check-outdated.js" );
         expect( calls ).to.eql([ "check-outdated/check-outdated.js" ]);
     });
     [ "MODULE_NOT_FOUND", "ERR_PACKAGE_PATH_NOT_EXPORTED" ].forEach(( code ) => {
-      it( `should throw an error with message and cause if 'resolve' fails with ${ code } (#110)`, () => {
+      it( `should throw an error with message and cause if 'resolve' fails with ${ code } (#110)`, function () {
           const cause = Object.assign( new Error( "resolve failed" ), { code });
           expect(() => { chkoutdt.getCheckOutdatedPath(() => { throw cause; }); }).to.throwException(( error ) => {
             expect( error         ).to.be.an( Error );
@@ -66,25 +79,25 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
       });
     });
   });
-  describe( "Testing 'toArgs' without an installed check-outdated (#110)", () => {
+  describe( "Testing 'toArgs' without an installed check-outdated (#110)", function () {
     const missing  = new Error( "check-outdated is missing" );
     const original = chkoutdt.getCheckOutdatedPath;
 
-    before(() => { chkoutdt.getCheckOutdatedPath = () => { throw missing; }; });
-    after( () => { chkoutdt.getCheckOutdatedPath = original; });
+    before( function () { chkoutdt.getCheckOutdatedPath = () => { throw missing; }; });
+    after( function () { chkoutdt.getCheckOutdatedPath = original; });
 
-    it( "should reject with the error of 'getCheckOutdatedPath'", async () => {
+    it( "should reject with the error of 'getCheckOutdatedPath'", async function () {
         let error;
         try { await chkoutdt.toArgs( env.grunt, { options: () => ({ }) }); } catch ( e ) { error = e; }
         expect( error ).to.be( missing );
     });
-    it( "should not look for check-outdated if 'checkoutdated.exec' is set", async () => {
+    it( "should not look for check-outdated if 'checkoutdated.exec' is set", async function () {
         const exec  = "/some/where/check-outdated.js";
         const value = await chkoutdt.toArgs( env.grunt, { options: () => ({ checkoutdated: { exec }}) });
         expect( value.args[ 0 ]).to.be( exec );
     });
   });
-  describe( "Testing 'toArgs' with missing options (#111)", () => {
+  describe( "Testing 'toArgs' with missing options (#111)", function () {
 
     // returns the error 'toArgs' rejects with
     async function rejection( ...args ) {
@@ -93,75 +106,75 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
     }
 
     [ undefined, null ].forEach(( value ) => {
-      it( `should use the options of the task if 'options' is ${ value }`, async () => {
+      it( `should use the options of the task if 'options' is ${ value }`, async function () {
           const task   = { options: () => ({ checkoutdated: { global: true }}) };
           const result = await chkoutdt.toArgs( env.grunt, task, value );
           expect( result.args ).to.contain( "--global" );
       });
-      it( `should reject with a TypeError if 'options' is missing and the task has the options ${ value }`, async () => {
+      it( `should reject with a TypeError if 'options' is missing and the task has the options ${ value }`, async function () {
           expect( await rejection( env.grunt, { options: () => value })).to.be.a( TypeError );
       });
-      it( `should reject with a TypeError if 'getTaskOptions' returns ${ value }`, async () => {
+      it( `should reject with a TypeError if 'getTaskOptions' returns ${ value }`, async function () {
           const original = chkoutdt.getTaskOptions;
           chkoutdt.getTaskOptions = () => value;
           try     { expect( await rejection( env.grunt, env.task )).to.be.a( TypeError ); }
           finally { chkoutdt.getTaskOptions = original; }
       });
     });
-    it( "should reject with a TypeError if 'options' is missing and the task has no function 'options'", async () => {
+    it( "should reject with a TypeError if 'options' is missing and the task has no function 'options'", async function () {
         expect( await rejection( env.grunt, { })).to.be.a( TypeError );
     });
-    it( "should reject with a TypeError if 'options' is no result of 'getTaskOptions'", async () => {
+    it( "should reject with a TypeError if 'options' is no result of 'getTaskOptions'", async function () {
         expect( await rejection( env.grunt, env.task, { })).to.be.a( TypeError );
     });
   });
-  describe( "Testing function 'getOptions' of module 'options/checkoutdated'", () => {
-    it( "should be callable without parameters", () => {
+  describe( "Testing function 'getOptions' of module 'options/checkoutdated'", function () {
+    it( "should be callable without parameters", function () {
         expect(() => { chkoutdt.getOptions(); }).not.to.throwException();
     });
-    describe( "should return a value which", () => {
+    describe( "should return a value which", function () {
       const value = chkoutdt.getOptions();
-      it( "should be of type object", () => {
+      it( "should be of type object", function () {
           expect( value ).to.be.an( "object" );
       });
     });
   });
   // #30: defaults of the options for the flags of check-outdated 3.0
-  describe( "Testing function 'getChkOutdatedOptions' of module 'options/checkoutdated'", () => {
-    it( "should return the defaults 'types' [ ], 'minage' false and 'minagepatch' false", () => {
+  describe( "Testing function 'getChkOutdatedOptions' of module 'options/checkoutdated'", function () {
+    it( "should return the defaults 'types' [ ], 'minage' false and 'minagepatch' false", function () {
         const value = chkoutdt.getChkOutdatedOptions();
         expect( value.types       ).to.eql( [ ] );
         expect( value.minage      ).to.be( false );
         expect( value.minagepatch ).to.be( false );
     });
   });
-  describe( "Testing function 'getChkOutdatedIgnoreOptions' of module 'options/checkoutdated'", () => {
-    it( "should return the defaults 'resolutiondependencies' false and 'linkedpackages' false", () => {
+  describe( "Testing function 'getChkOutdatedIgnoreOptions' of module 'options/checkoutdated'", function () {
+    it( "should return the defaults 'resolutiondependencies' false and 'linkedpackages' false", function () {
         const value = chkoutdt.getChkOutdatedIgnoreOptions();
         expect( value.resolutiondependencies ).to.be( false );
         expect( value.linkedpackages         ).to.be( false );
     });
   });
-  describe( "Testing function 'getTaskOptions' of module 'options/checkoutdated'", () => {
-    it( "should not be callable without parameters", () => {
+  describe( "Testing function 'getTaskOptions' of module 'options/checkoutdated'", function () {
+    it( "should not be callable without parameters", function () {
         const errmsg = "Cannot read properties of undefined (reading 'options')";
         expect(() => { chkoutdt.getTaskOptions(); }).to.throwException(( error ) => {
           expect( error ).to.be.a( TypeError );
           expect( error.message ).to.be( errmsg );
         });
     });
-    it( "should be callable with parameter 'task' {grunt.task}", () => {
+    it( "should be callable with parameter 'task' {grunt.task}", function () {
         expect(() => { chkoutdt.getTaskOptions( env.task ); }).not.to.throwException();
     });
-    describe( "should return a value which", () => {
+    describe( "should return a value which", function () {
       let value;
 
-      before(() => { value = chkoutdt.getTaskOptions( env.task ); });
+      before( function () { value = chkoutdt.getTaskOptions( env.task ); });
       // console.log( env.task.data )
-      it( "should be of type object", () => {
+      it( "should be of type object", function () {
           expect( value ).to.be.an( "object" );
       });
-      it( "should provide property 'cwd'", () => {
+      it( "should provide property 'cwd'", function () {
           expect( value.cwd ).not.to.be( undefined );
           expect( value.cwd ).not.to.be( null );
           expect( value.cwd === process.cwd()).to.be.ok();
@@ -215,8 +228,8 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
       });
     });
   });
-  describe( "Testing function 'toArgs' of module 'options/checkoutdated'", () => {
-    it( "should be callable without parameter 'grunt' {grunt} but get rejected", ( done ) => {
+  describe( "Testing function 'toArgs' of module 'options/checkoutdated'", function () {
+    it( "should be callable without parameter 'grunt' {grunt} but get rejected", function ( done ) {
         const errmsg  = "checkoutdated.js - Function 'toArgs': missing parameter 'grunt'.";
         expect(() => { chkoutdt.toArgs()
                             .then(( value ) => { done( new Error( "Should be rejected!" )); },
@@ -229,7 +242,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable without parameter 'task' {task} but get rejected", ( done ) => {
+    it( "should be callable without parameter 'task' {task} but get rejected", function ( done ) {
         const errmsg  = "checkoutdated.js - Function 'toArgs': missing parameter 'task'.";
         expect(() => { chkoutdt.toArgs( env.grunt )
                             .then(( value ) => { done( new Error( "Should be rejected!" )); },
@@ -242,7 +255,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve", function ( done ) {
         expect(() => { chkoutdt.toArgs( env.grunt, env.task )
                             .then(( value ) => {
                                     // console.log( value );
@@ -257,7 +270,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
      *  Test options...
      *
      */// *****************************************************************************************
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve", function ( done ) {
         const options = chkoutdt.getTaskOptions( env.task );
         expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
                             .then(( value ) => {
@@ -268,7 +281,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.cwd === `${ process.cwd()} ...`)", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.cwd === `${ process.cwd()} ...`)", function ( done ) {
         const options = chkoutdt.getTaskOptions( env.task );
         expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
                             .then(( value ) => {
@@ -280,7 +293,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.dryrun === false)", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.dryrun === false)", function ( done ) {
         const options = chkoutdt.getTaskOptions( env.task );
         expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
                             .then(( value ) => {
@@ -292,7 +305,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.node.exec = '/some/where' )", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.node.exec = '/some/where' )", function ( done ) {
         const arg     = "/some/where";
         const options = chkoutdt.getTaskOptions( env.task );
               options.node.exec = arg;
@@ -306,7 +319,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.node.options = [ 'fun' ])", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.node.options = [ 'fun' ])", function ( done ) {
         const arg     = "fun";
         const options = chkoutdt.getTaskOptions( env.task );
               options.node.options = [ arg ];
@@ -320,7 +333,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.exec = '/some/path')", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.exec = '/some/path')", function ( done ) {
         const arg     = "/some/path/to/check-outdated";
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.exec = arg;
@@ -335,7 +348,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.prereleases = true)", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.prereleases = true)", function ( done ) {
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.ignore.prereleases = true;
         expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
@@ -348,7 +361,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.devdependencies  = true)", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.devdependencies  = true)", function ( done ) {
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.ignore.devdependencies  = true;
         expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
@@ -361,7 +374,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.packages = [ ])", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.packages = [ ])", function ( done ) {
         const arg     = [ ];
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.ignore.packages = arg;
@@ -376,7 +389,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                                .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.packages = [ 'some-package' ])", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.packages = [ 'some-package' ])", function ( done ) {
         const pkg     = "some-package";
         const arg     = [ pkg ];
         const options = chkoutdt.getTaskOptions( env.task );
@@ -393,7 +406,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.packages = 'fun')", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.packages = 'fun')", function ( done ) {
         const arg     = "fun";
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.ignore.packages = arg;
@@ -408,7 +421,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore = undefined)", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore = undefined)", function ( done ) {
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.ignore = undefined;
         expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
@@ -421,7 +434,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.columns = [ 'example' ])", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.columns = [ 'example' ])", function ( done ) {
         const arg     = "example";
         const columns = [ arg ];
         const options = chkoutdt.getTaskOptions( env.task );
@@ -438,7 +451,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.columns = undefined)", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.columns = undefined)", function ( done ) {
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.columns  = undefined;
         expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
@@ -452,7 +465,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.depth = 5)", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.depth = 5)", function ( done ) {
         const arg     = 5;
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.depth  = arg;
@@ -471,7 +484,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
     // #26: every value except false, undefined and null is passed on unchanged;
     //      check-outdated validates it.
     [ 0, -1 ].forEach(( arg ) => {
-      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.depth = ${ arg })`, ( done ) => {
+      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.depth = ${ arg })`, function ( done ) {
           const options = chkoutdt.getTaskOptions( env.task );
                 options.checkoutdated.depth  = arg;
           expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
@@ -486,7 +499,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
       });
     });
     [ false, undefined, null ].forEach(( arg ) => {
-      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '--depth' (options.checkoutdated.depth = ${ arg })`, ( done ) => {
+      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '--depth' (options.checkoutdated.depth = ${ arg })`, function ( done ) {
           const options = chkoutdt.getTaskOptions( env.task );
                 options.checkoutdated.depth  = arg;
           expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
@@ -498,7 +511,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                        }).not.to.throwException();
       });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.global = true)", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.global = true)", function ( done ) {
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.global  = true;
         expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
@@ -512,7 +525,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.preferwanted = true)", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.preferwanted = true)", function ( done ) {
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.preferwanted = true;
         expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
@@ -529,7 +542,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
     // #30: flags of check-outdated 3.0 mapped to task options
     [[ "resolutiondependencies", "--ignore-resolution-dependencies" ],
      [ "linkedpackages",         "--ignore-linked-packages"         ]].forEach(([ name, flag ]) => {
-      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.${ name } = true)`, ( done ) => {
+      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.${ name } = true)`, function ( done ) {
           const options = chkoutdt.getTaskOptions( env.task );
                 options.checkoutdated.ignore[ name ] = true;
           expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
@@ -541,7 +554,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                        }).not.to.throwException();
       });
       [ false, undefined, null ].forEach(( arg ) => {
-        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '${ flag }' (options.checkoutdated.ignore.${ name } = ${ arg })`, ( done ) => {
+        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '${ flag }' (options.checkoutdated.ignore.${ name } = ${ arg })`, function ( done ) {
             const options = chkoutdt.getTaskOptions( env.task );
                   options.checkoutdated.ignore[ name ] = arg;
             expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
@@ -554,7 +567,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
         });
       });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.types = [ 'minor', 'reverted' ])", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.types = [ 'minor', 'reverted' ])", function ( done ) {
         const arg     = [ "minor", "reverted" ];
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.types = arg;
@@ -569,7 +582,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                      }).not.to.throwException();
     });
     [ [ ], "minor", undefined, null ].forEach(( arg ) => {
-      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '--types' (options.checkoutdated.types = ${ JSON.stringify( arg ) })`, ( done ) => {
+      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '--types' (options.checkoutdated.types = ${ JSON.stringify( arg ) })`, function ( done ) {
           const options = chkoutdt.getTaskOptions( env.task );
                 options.checkoutdated.types = arg;
           expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
@@ -584,7 +597,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
     [[ "minage",      "--min-age"       ],
      [ "minagepatch", "--min-age-patch" ]].forEach(([ name, flag ]) => {
       [ 14, 0 ].forEach(( arg ) => {
-        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.${ name } = ${ arg })`, ( done ) => {
+        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.${ name } = ${ arg })`, function ( done ) {
             const options = chkoutdt.getTaskOptions( env.task );
                   options.checkoutdated[ name ] = arg;
             expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
@@ -599,7 +612,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
         });
       });
       [ false, undefined, null ].forEach(( arg ) => {
-        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '${ flag }' (options.checkoutdated.${ name } = ${ arg })`, ( done ) => {
+        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '${ flag }' (options.checkoutdated.${ name } = ${ arg })`, function ( done ) {
             const options = chkoutdt.getTaskOptions( env.task );
                   options.checkoutdated[ name ] = arg;
             expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
@@ -612,7 +625,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
         });
       });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve without the flags of #30 (defaults)", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve without the flags of #30 (defaults)", function ( done ) {
         const flags = [ "--ignore-resolution-dependencies", "--ignore-linked-packages",
                         "--types", "--min-age", "--min-age-patch" ];
         expect(() => { chkoutdt.toArgs( env.grunt, env.task )
@@ -625,7 +638,7 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
                             .catch(( error ) => { done( error ); })
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.opts = [ '---option' ])", ( done ) => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.opts = [ '---option' ])", function ( done ) {
         const arg     = "--option";
         const arr     = [ arg ];
         const options = chkoutdt.getTaskOptions( env.task );

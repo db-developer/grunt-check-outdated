@@ -1,13 +1,16 @@
 /**
- *  lib/index.js: grunt-check-outdated
- * 
- *	Package interface of grunt-check-outdated<br />
+ *  src/lib/index.js: grunt-check-outdated
+ *
+ *  Package interface of grunt-check-outdated<br />
  *  All static members of this module are available for 3rd party access.
  *
  *  @module grunt-check-outdated
  *
  *//*
- *  © 2021, db-developer.
+ *  © 2021 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
  *
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

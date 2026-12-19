@@ -1,18 +1,30 @@
 /**
- *  © 2026, db-developer.
+ *  src/test/lib/02.01.options.validate.spec.js: grunt-check-outdated
  *
- *  Validation of the task options (#98), as the knowledge-base note
- *  'strict grunt plugin conventions', section "Option values", defines it.
+ *  Tests for the validation of the task options in lib/options/checkoutdated.js
+ *  (#98), as the knowledge-base note 'strict grunt plugin conventions', section
+ *  "Option values", defines it.
+ *
+ *//*
+ *  © 2021 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-const util      = require( "util"      );
+"use strict";
+
+const util      = require( "util" );
 const expect    = require( "expect.js" );
 const constants = require( "./00.00.constants" );
 
-describe( "02.01.options.validate.spec.js - Testing the validation of the task options (#98)", () => {
+describe( "02.01.options.validate.spec.js", function () {
   let env;
 
   // mocha waits for the hook, so no test runs before the test environment is resolved (#64)
-  before( async () => { env = await constants.env; });
+  before( async function () { env = await constants.env; });
 
   const chkoutdt = require( "../../lib/options/checkoutdated" );
 
@@ -105,22 +117,22 @@ describe( "02.01.options.validate.spec.js - Testing the validation of the task o
   OPTIONS.forEach(([ path, kind, fallback ]) => {
     const { expected, valid, invalid } = KINDS[ kind ];
 
-    describe( `Option '${ path }'`, () => {
-      it( "not set: the default applies", () => {
+    describe( `Option '${ path }'`, function () {
+      it( "not set: the default applies", function () {
           expect( get( optionsOf({ }), path )).to.eql( fallback );
       });
       [ undefined, null ].forEach(( value ) => {
-        it( `${ value }: the default applies`, () => {
+        it( `${ value }: the default applies`, function () {
             expect( get( optionsOf( nest( path, value )), path )).to.eql( fallback );
         });
       });
       valid.forEach(( value ) => {
-        it( `valid value ${ util.inspect( value )} is taken over`, () => {
+        it( `valid value ${ util.inspect( value )} is taken over`, function () {
             expect( get( optionsOf( nest( path, value )), path )).to.eql( value );
         });
       });
       invalid.forEach(( value ) => {
-        it( `invalid value ${ util.inspect( value )} throws a TypeError that names option and value`, () => {
+        it( `invalid value ${ util.inspect( value )} throws a TypeError that names option and value`, function () {
             expect(() => { optionsOf( nest( path, value )); }).to.throwException(( error ) => {
               expect( error ).to.be.a( TypeError );
               expect( error.message ).to.be( message( path, expected, value ));
@@ -131,31 +143,31 @@ describe( "02.01.options.validate.spec.js - Testing the validation of the task o
   });
 
   OBJECTS.forEach(( path ) => {
-    describe( `Option object '${ path }'`, () => {
+    describe( `Option object '${ path }'`, function () {
       [ "x", 1, true, false, [ ], new Date( 0 ), fn ].forEach(( value ) => {
-        it( `invalid value ${ util.inspect( value )} throws a TypeError that names option and value`, () => {
+        it( `invalid value ${ util.inspect( value )} throws a TypeError that names option and value`, function () {
             expect(() => { optionsOf( nest( path, value )); }).to.throwException(( error ) => {
               expect( error ).to.be.a( TypeError );
               expect( error.message ).to.be( message( path, "an object", value ));
             });
         });
       });
-      it( "accepts an object without prototype", () => {
+      it( "accepts an object without prototype", function () {
           expect(() => { optionsOf( nest( path, Object.create( null ))); }).not.to.throwException();
       });
-      it( "ignores an unknown key, also a function, and does not pass it on", () => {
+      it( "ignores an unknown key, also a function, and does not pass it on", function () {
           const value = optionsOf( nest( path, { unknown: fn }));
           expect( get( value, path )).not.to.have.property( "unknown" );
       });
     });
   });
 
-  describe( "Unknown keys and the input", () => {
-    it( "an unknown top-level key holding a function is ignored", () => {
+  describe( "Unknown keys and the input", function () {
+    it( "an unknown top-level key holding a function is ignored", function () {
         const value = optionsOf({ unknown: fn });
         expect( value ).not.to.have.property( "unknown" );
     });
-    it( "neither the input nor the defaults are changed", async () => {
+    it( "neither the input nor the defaults are changed", async function () {
         const input = () => ({
           cwd: process.cwd(), dryrun: true, quiet: false,
           node: { exec: "/some/where/node", options: [ "--inspect" ]},
@@ -176,15 +188,15 @@ describe( "02.01.options.validate.spec.js - Testing the validation of the task o
     });
   });
 
-  describe( "Function 'toArgs' with invalid task options", () => {
-    it( "rejects with the TypeError before it builds any argument ('checkoutdated.columns' = [ ])", async () => {
+  describe( "Function 'toArgs' with invalid task options", function () {
+    it( "rejects with the TypeError before it builds any argument ('checkoutdated.columns' = [ ])", async function () {
         const task = { options: () => ({ checkoutdated: { columns: [ ]}}) };
         let   error;
         try { await chkoutdt.toArgs( env.grunt, task ); } catch ( e ) { error = e; }
         expect( error ).to.be.a( TypeError );
         expect( error.message ).to.be( message( "checkoutdated.columns", KINDS.columns.expected, [ ]));
     });
-    it( "rejects 'dryrun' = \"false\" instead of starting a dry run", async () => {
+    it( "rejects 'dryrun' = \"false\" instead of starting a dry run", async function () {
         const task = { options: () => ({ dryrun: "false" }) };
         let   error;
         try { await chkoutdt.toArgs( env.grunt, task ); } catch ( e ) { error = e; }

@@ -1,13 +1,16 @@
 /**
- * tasks/tasks.js: grunt tasks
+ *  src/tasks/tasks.js: grunt-check-outdated
  *
- * Public interface: the Grunt entry point, loaded by
- * `grunt.loadNpmTasks()`.
+ *  Public interface: the Grunt entry point, loaded by
+ *  `grunt.loadNpmTasks()`. Registers the multi-task check_outdated.
  *
- * @module tasks
+ *  @module tasks
  *
  *//*
- *  © 2021, db-developer.
+ *  © 2021 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
  *
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.

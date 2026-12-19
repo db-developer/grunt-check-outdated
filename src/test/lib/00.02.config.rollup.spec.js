@@ -1,16 +1,24 @@
 /**
- *  © 2026, db-developer.
+ *  src/test/lib/00.02.config.rollup.spec.js: grunt-check-outdated
  *
  *  Tests of the build configuration: the task 'call_rollup' and the Rollup
  *  configuration file it loads (#66).
  *
+ *//*
+ *  © 2021 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 "use strict";
 
-const fs        = require( "fs"     );
-const path      = require( "path"   );
+const fs        = require( "fs" );
+const path      = require( "path" );
 const expect    = require( "expect.js" );
-const grunt     = require( "grunt"  );
+const grunt     = require( "grunt" );
 const strings   = require( "../../../.config/strings" );
 
 describe( "00.02.config.rollup.spec.js", function () {

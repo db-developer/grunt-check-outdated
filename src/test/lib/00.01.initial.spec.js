@@ -1,29 +1,40 @@
 /**
- *  © 2021, slashlib.org.
+ *  src/test/lib/00.01.initial.spec.js: grunt-check-outdated
  *
  *  Initial tests - to be run in advance to any other test.
  *
- */ // use nodes default assertions
-const assert = require( "assert" );
+ *//*
+ *  © 2021 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+"use strict";
+
+// use nodes default assertions
+const assert    = require( "assert" );
 const constants = require( "./00.00.constants" );
 
-describe( "00.01.initial.spec.js", () => {
+describe( "00.01.initial.spec.js", function () {
   // mocha waits for the hook, so no test runs before the test environment is resolved (#64)
-  before( async () => { await constants.env; });
+  before( async function () { await constants.env; });
 
-  describe( "Testing for prerequisites.", () => {
-    it( "Check for availability of assertion library 'expect.js'", () => {
+  describe( "Testing for prerequisites.", function () {
+    it( "Check for availability of assertion library 'expect.js'", function () {
         assert.doesNotThrow(() => {
            require( "expect.js" );
         }, undefined, "Missing assertion framework 'expect.js'" );
     });
-    it( "Check for 'check-outdated'", () => {
+    it( "Check for 'check-outdated'", function () {
         assert.doesNotThrow(() => {
            require( "check-outdated" );
         }, undefined, "Missing package 'check-outdated'" );
     });
   });
-  describe( "Testing the content of build/ (#76).", () => {
+  describe( "Testing the content of build/ (#76).", function () {
     const path     = require( "path" );
     const grunt    = require( "grunt" );
     const pkg      = require( "../../../package.json" );
@@ -51,47 +62,47 @@ describe( "00.01.initial.spec.js", () => {
       return paths;
     }
 
-    it( "copy:build copies something", () => {
+    it( "copy:build copies something", function () {
         assert.ok( copiedPaths( ).length > 0, "copy:build copies nothing" );
     });
-    it( "copy:build copies neither AGENTS.md nor CODE_OF_CONDUCT.md", () => {
+    it( "copy:build copies neither AGENTS.md nor CODE_OF_CONDUCT.md", function () {
         const copied = copiedPaths( ).filter(( file ) => excluded.includes( file ));
         assert.deepStrictEqual( copied, [ ], `Copied into build/: ${ copied.join( ", " )}` );
     });
-    it( "'files' in package.json lists no contributor material (AGENTS.md, docs/) (#86)", () => {
+    it( "'files' in package.json lists no contributor material (AGENTS.md, docs/) (#86)", function () {
         const listed = pkg.files.filter( internal );
         assert.deepStrictEqual( listed, [ ], `Listed in 'files' of package.json: ${ listed.join( ", " )}` );
     });
-    it( "copy:build copies only what 'files' in package.json lists (#88)", () => {
+    it( "copy:build copies only what 'files' in package.json lists (#88)", function () {
         const unlisted = copiedPaths( ).filter(( file ) => {
               const top = file.split( "/" )[ 0 ];
               return !always.includes( top ) && !pkg.files.includes( top ) && !pkg.files.includes( file );
         });
         assert.deepStrictEqual( unlisted, [ ], `Copied into build/ but not listed in 'files': ${ unlisted.join( ", " )}` );
     });
-    it( "copy:build copies no contributor material (AGENTS.md, docs/) (#86)", () => {
+    it( "copy:build copies no contributor material (AGENTS.md, docs/) (#86)", function () {
         const copied = copiedPaths( ).filter( internal );
         assert.deepStrictEqual( copied, [ ], `Copied into build/: ${ copied.join( ", " )}` );
     });
   });
-  describe( "Testing the peer dependencies (#101).", () => {
+  describe( "Testing the peer dependencies (#101).", function () {
     const grunt    = require( "grunt" );
     const pkg      = require( "../../../package.json" );
     const jsonfile = require( "../../../.config/grunt/jsonfile.js" );
     const merge    = jsonfile( grunt, { BUILDDIR: "build" }).build.merge;
 
-    it( "package.json declares check-outdated and grunt as peer dependencies, open upwards", () => {
+    it( "package.json declares check-outdated and grunt as peer dependencies, open upwards", function () {
         assert.deepStrictEqual( pkg.peerDependencies, { "check-outdated": ">=3.0.0", "grunt": ">=1.0.0" });
     });
-    it( "check-outdated is a devDependency, not a dependency", () => {
+    it( "check-outdated is a devDependency, not a dependency", function () {
         assert.strictEqual(( pkg.dependencies || { })[ "check-outdated" ], undefined );
         assert.strictEqual( typeof pkg.devDependencies[ "check-outdated" ], "string" );
     });
-    it( "jsonfile:build keeps peerDependencies in build/package.json", () => {
+    it( "jsonfile:build keeps peerDependencies in build/package.json", function () {
         assert.ok( !Object.prototype.hasOwnProperty.call( merge, "peerDependencies" ),
                    "jsonfile:build removes peerDependencies" );
     });
-    it( "jsonfile:build still removes scripts and devDependencies", () => {
+    it( "jsonfile:build still removes scripts and devDependencies", function () {
         assert.ok( Object.prototype.hasOwnProperty.call( merge, "scripts" ));
         assert.strictEqual( merge.scripts, undefined );
         assert.ok( Object.prototype.hasOwnProperty.call( merge, "devDependencies" ));

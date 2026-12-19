@@ -2,7 +2,9 @@
 <br><a name="module_grunt-check-outdated/tasks/checkoutdated"></a>
 
 ## grunt-check-outdated/tasks/checkoutdated
-> tasks/checkoutdated.js: grunt-check-outdated
+> src/lib/tasks/checkoutdated.js: grunt-check-outdated
+> 
+>  Registers the multi-task check_outdated and runs check-outdated.
 
 
 * [grunt-check-outdated/tasks/checkoutdated](#module_grunt-check-outdated/tasks/checkoutdated)

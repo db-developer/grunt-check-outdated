@@ -1,10 +1,15 @@
 /**
- *  lib/constants.js: grunt-check-outdated
+ *  src/lib/constants.js: grunt-check-outdated
+ *
+ *  Name and description of the Grunt task.
  *
  *  @module grunt-check-outdated/constants
  *
  *//*
- *  © 2021, db-developer.
+ *  © 2021 - 2026, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
  *
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
