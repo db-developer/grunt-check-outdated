@@ -14,17 +14,17 @@
  */
 "use strict";
 
-const expect    = require( "expect.js"   );
+const expect    = require( "expect.js" );
 const constants = require( "./00.00.constants" );
 
-describe( "03.09.tasks.index.spec.js - Testing module 'lib/tasks/index.js'", () => {
+describe( "03.09.tasks.index.spec.js", function () {
   // mocha waits for the hook, so no test runs before the test environment is resolved (#64)
-  before( async () => { await constants.env; });
+  before( async function () { await constants.env; });
 
-  const tasks   = require( "../../lib/tasks" );
+  const tasks = require( "../../lib/tasks" );
 
-  describe( "Testing exports of module 'tasks'", () => {
-    it( "Function 'registerMultiTask' should exist", () => {
+  describe( "Testing exports of module 'tasks'", function () {
+    it( "Function 'registerMultiTask' should exist", function () {
         expect( tasks.registerMultiTask ).not.to.be( undefined  );
         expect( tasks.registerMultiTask ).not.to.be( null       );
         expect( tasks.registerMultiTask ).to.be.a(   "function" );

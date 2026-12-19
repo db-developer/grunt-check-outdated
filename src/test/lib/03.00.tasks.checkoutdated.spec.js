@@ -14,16 +14,16 @@
  */
 "use strict";
 
-const expect    = require( "expect.js"   );
+const expect    = require( "expect.js" );
 const constants = require( "./00.00.constants" );
 
-describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkoutdated.js'", () => {
+describe( "03.00.tasks.checkoutdated.spec.js", function () {
   let env;
 
   // mocha waits for the hook, so no test runs before the test environment is resolved (#64)
-  before( async () => { env = await constants.env; });
+  before( async function () { env = await constants.env; });
 
-  const tasks         = require( "../../lib/tasks/checkoutdated"   );
+  const tasks         = require( "../../lib/tasks/checkoutdated" );
   const checkoutdated = require( "../../lib/options/checkoutdated" );
 
   // grunt.util.spawn is the boundary to the child process: stub it, so the
@@ -41,30 +41,30 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
     finally { env.grunt.util.spawn = original; }
   };
 
-  describe( "Testing exports of module 'checkoutdated'", () => {
-    it( "Function 'spawnAsync ' should exist", () => {
+  describe( "Testing exports of module 'checkoutdated'", function () {
+    it( "Function 'spawnAsync ' should exist", function () {
         expect( tasks.spawnAsync ).not.to.be( undefined  );
         expect( tasks.spawnAsync ).not.to.be( null       );
         expect( tasks.spawnAsync ).to.be.a(   "function" );
     });
-    it( "Function 'execute' should exist", () => {
+    it( "Function 'execute' should exist", function () {
         expect( tasks.execute    ).not.to.be( undefined  );
         expect( tasks.execute    ).not.to.be( null       );
         expect( tasks.execute    ).to.be.a(   "function" );
     });
-    it( "Function 'runTask' should exist", () => {
+    it( "Function 'runTask' should exist", function () {
         expect( tasks.runTask    ).not.to.be( undefined  );
         expect( tasks.runTask    ).not.to.be( null       );
         expect( tasks.runTask    ).to.be.a(   "function" );
     });
-    it( "Function 'registerMultiTask' should exist", () => {
+    it( "Function 'registerMultiTask' should exist", function () {
         expect( tasks.registerMultiTask ).not.to.be( undefined  );
         expect( tasks.registerMultiTask ).not.to.be( null       );
         expect( tasks.registerMultiTask ).to.be.a(   "function" );
     });
   });
-  describe( "Testing function 'spawnAsync' of module 'checkoutdated'", () => {
-    it( "should reject the promise if grunt.util.spawn returns an error", async () => {
+  describe( "Testing function 'spawnAsync' of module 'checkoutdated'", function () {
+    it( "should reject the promise if grunt.util.spawn returns an error", async function () {
         const config = { cmd: "some_command", args: [ ]};
         try {
           await tasks.spawnAsync( fakeGrunt( spawnError ), config );
@@ -75,14 +75,14 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
         }
         throw new Error( "Should be rejected!" );
     });
-    it( "should resolve with the result if grunt.util.spawn succeeds", async () => {
+    it( "should resolve with the result if grunt.util.spawn succeeds", async function () {
         const config = { cmd: "some_command", args: [ ]};
         const result = await tasks.spawnAsync( fakeGrunt( null, spawnResult ), config );
         expect( result ).to.be( spawnResult );
     });
   });
-  describe( "Testing function 'execute' of module 'checkoutdated'", () => {
-    it( "should be callable without parameters but get rejected", ( done ) => {
+  describe( "Testing function 'execute' of module 'checkoutdated'", function () {
+    it( "should be callable without parameters but get rejected", function ( done ) {
         const errmsg = "execute: Missing parameter 'obj'.";
         expect(() => { tasks.execute()
                             .then(( value ) => { done( new Error( "Should be rejected!" )); },
@@ -95,7 +95,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
                             .catch(( error ) => { done( error ); });
                      }).not.to.throwException();
     });
-    it( "should be callable without parameter 'obj' {object} but get rejected", ( done ) => {
+    it( "should be callable without parameter 'obj' {object} but get rejected", function ( done ) {
         const errmsg  = "execute: Missing property 'obj.args'.";
         expect(() => { tasks.execute( undefined, undefined, { })
                             .then(( value ) => { done( new Error( "Should be rejected!" )); },
@@ -108,7 +108,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
                             .catch(( error ) => { done( error ); });
                      }).not.to.throwException();
     });
-    it( "should be callable without parameter 'obj' {object} but get rejected", ( done ) => {
+    it( "should be callable without parameter 'obj' {object} but get rejected", function ( done ) {
         const args    = [ ];
         const errmsg  = "execute: Missing property 'obj.opts'.";
         expect(() => { tasks.execute( undefined, undefined, { args })
@@ -122,7 +122,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
                             .catch(( error ) => { done( error ); });
                      }).not.to.throwException();
     });
-    it( "should be callable without parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} but get rejected (missing options.cwd)", ( done ) => {
+    it( "should be callable without parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} but get rejected (missing options.cwd)", function ( done ) {
         const promise = checkoutdated.toArgs( env.grunt, env.task );
         const errmsg  = "execute: Missing property 'options.cwd'.";
         expect(() => { promise.then(( obj ) => {
@@ -138,7 +138,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
                        }).catch(( error ) => { done( error ); });
                      }).not.to.throwException();
     });
-    it( "should be callable without parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} but get rejected (missing options.node.exec)", ( done ) => {
+    it( "should be callable without parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} but get rejected (missing options.node.exec)", function ( done ) {
         const promise = checkoutdated.toArgs( env.grunt, env.task );
         const errmsg  = "execute: Missing property 'options.node.exec'.";
         expect(() => { promise.then(( obj ) => {
@@ -154,7 +154,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
                        }).catch(( error ) => { done( error ); });
                      }).not.to.throwException();
     });
-    it( "should be callable without parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (options.quiet === true, dryrun)", ( done ) => {
+    it( "should be callable without parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (options.quiet === true, dryrun)", function ( done ) {
         const promise = checkoutdated.toArgs( env.grunt, env.task );
         expect(() => { promise.then(( obj ) => {
                         obj.opts.quiet  = true;
@@ -167,14 +167,14 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
                        }).catch(( error ) => { done( error ); });
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve with the spawn result (options.quiet === true)", async () => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve with the spawn result (options.quiet === true)", async function () {
         const obj = await checkoutdated.toArgs( env.grunt, env.task );
         obj.opts.quiet = true;
         const value = await tasks.execute( fakeGrunt( null, spawnResult ), env.task, obj );
         expect( value        ).to.be( obj );
         expect( value.result ).to.be( spawnResult );
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} but get rejected if spawning fails", async () => {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} but get rejected if spawning fails", async function () {
         const obj = await checkoutdated.toArgs( env.grunt, env.task );
         try {
           await tasks.execute( fakeGrunt( spawnError ), env.task, obj );
@@ -187,7 +187,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
         throw new Error( "Should be rejected!" );
     });
   });
-  describe( "Testing function 'execute' with and without 'dryrun' (#111)", () => {
+  describe( "Testing function 'execute' with and without 'dryrun' (#111)", function () {
 
     // grunt stub: records the messages and the configurations passed to spawn
     function recordinggrunt( spawn ) {
@@ -211,7 +211,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
     [[ false, "inherit" ], [ true, "ignore" ]].forEach(([ quiet, stdio ]) => {
       const message = `Will execute (stdio: '${ stdio }'): /some/node check-outdated.js --global`;
 
-      it( `should start check-outdated and log verbose without 'dryrun' (quiet: ${ quiet })`, async () => {
+      it( `should start check-outdated and log verbose without 'dryrun' (quiet: ${ quiet })`, async function () {
           const grunt = recordinggrunt( stubSpawn( null, spawnResult ));
           const value = await tasks.execute( grunt, undefined, wrapper({ dryrun: false, quiet }));
           expect( value.result              ).to.be( spawnResult );
@@ -224,7 +224,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
           expect( opts.cwd   ).to.be( "/some/where" );
           expect( opts.stdio ).to.be( stdio );
       });
-      it( `should only log the command line with 'dryrun', even if spawning would fail (quiet: ${ quiet })`, async () => {
+      it( `should only log the command line with 'dryrun', even if spawning would fail (quiet: ${ quiet })`, async function () {
           const grunt = recordinggrunt( stubSpawn( spawnError ));
           const value = await tasks.execute( grunt, undefined, wrapper({ dryrun: true, quiet }));
           expect( value.result        ).to.be( undefined );
@@ -233,14 +233,14 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
           expect( grunt.calls.spawn   ).to.eql([ ]);
       });
     });
-    it( "should reject without 'dryrun' if check-outdated fails", async () => {
+    it( "should reject without 'dryrun' if check-outdated fails", async function () {
         const grunt = recordinggrunt( stubSpawn( spawnError ));
         const obj   = wrapper({ dryrun: false });
         expect( await rejection( tasks.execute( grunt, undefined, obj ))).to.be( spawnError );
         expect( grunt.calls.spawn.length ).to.be( 1 );
         expect( obj.result ).to.be( undefined );
     });
-    it( "should reject without 'dryrun' if 'grunt.util.spawn' throws", async () => {
+    it( "should reject without 'dryrun' if 'grunt.util.spawn' throws", async function () {
         const thrown = new TypeError( "spawn threw" );
         const grunt  = recordinggrunt(() => { throw thrown; });
         const obj    = wrapper({ dryrun: false });
@@ -248,8 +248,8 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
         expect( obj.result ).to.be( undefined );
     });
   });
-  describe( "Testing function 'runTask' of module 'checkoutdated'", () => {
-    it( "should be callable without parameters but get rejected", ( done ) => {
+  describe( "Testing function 'runTask' of module 'checkoutdated'", function () {
+    it( "should be callable without parameters but get rejected", function ( done ) {
         const errmsg = "checkoutdated.js - Function 'toArgs': missing parameter 'grunt'.";
         expect(() => { tasks.runTask()
                             .then(( value ) => { done( new Error( "Should be rejected!" )); },
@@ -262,7 +262,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
                             .catch(( error ) => { done( error ); });
                      }).not.to.throwException();
     });
-    it( "should be callable without parameter 'grunt' {grunt} but get rejected", ( done ) => {
+    it( "should be callable without parameter 'grunt' {grunt} but get rejected", function ( done ) {
         const errmsg = "checkoutdated.js - Function 'toArgs': missing parameter 'task'.";
         expect(() => { tasks.runTask( env.grunt )
                             .then(( value ) => { done( new Error( "Should be rejected!" )); },
@@ -275,12 +275,12 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
                             .catch(( error ) => { done( error ); });
                      }).not.to.throwException();
     });
-    it( "should be callable with parameters 'grunt' {grunt} and 'task' {task} and resolve with the spawn result", async () => {
+    it( "should be callable with parameters 'grunt' {grunt} and 'task' {task} and resolve with the spawn result", async function () {
         const value = await withSpawn( stubSpawn( null, spawnResult ),
                                        () => tasks.runTask( env.grunt, env.task ));
         expect( value.result ).to.be( spawnResult );
     });
-    it( "should be callable with parameters 'grunt' {grunt} and 'task' {task} but get rejected if spawning fails", async () => {
+    it( "should be callable with parameters 'grunt' {grunt} and 'task' {task} but get rejected if spawning fails", async function () {
         try {
           await withSpawn( stubSpawn( spawnError ), () => tasks.runTask( env.grunt, env.task ));
         }
@@ -291,7 +291,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
         throw new Error( "Should be rejected!" );
     });
   });
-  describe( "Testing function 'createTaskFunction' of module 'checkoutdated'", () => {
+  describe( "Testing function 'createTaskFunction' of module 'checkoutdated'", function () {
 
     // grunt stub: records every call of grunt.log.error
     function gruntstub() {
@@ -335,19 +335,19 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
     // lets pending promise callbacks run
     const tick = () => new Promise(( resolve ) => { setImmediate( resolve ); });
 
-    it( "Function 'createTaskFunction' should exist", () => {
+    it( "Function 'createTaskFunction' should exist", function () {
         expect( tasks.createTaskFunction ).not.to.be( undefined  );
         expect( tasks.createTaskFunction ).not.to.be( null       );
         expect( tasks.createTaskFunction ).to.be.a(   "function" );
     });
     [ undefined, null ].forEach(( value ) => {
-      it( `should throw TypeError if 'grunt' is ${ value }`, () => {
+      it( `should throw TypeError if 'grunt' is ${ value }`, function () {
           expect(() => { tasks.createTaskFunction( value ); }).to.throwException(( error ) => {
             expect( error ).to.be.a( TypeError );
             expect( error.message ).to.be( "createTaskFunction: missing parameter 'grunt'" );
           });
       });
-      it( `should use 'runTask' if 'run' is ${ value }`, async () => {
+      it( `should use 'runTask' if 'run' is ${ value }`, async function () {
           const calls = [ ];
           const grunt = gruntstub();
           const t     = taskstub();
@@ -361,15 +361,15 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
           expect( calls[ 0 ].task  ).to.be( t.task );
       });
     });
-    it( "should return a function", () => {
+    it( "should return a function", function () {
         expect( tasks.createTaskFunction( gruntstub(), deferredrun().run )).to.be.a( "function" );
     });
-    it( "should call 'task.async()' when the task runs", () => {
+    it( "should call 'task.async()' when the task runs", function () {
         const t = taskstub();
         tasks.createTaskFunction( gruntstub(), deferredrun().run ).call( t.task );
         expect( t.calls.async ).to.be( 1 );
     });
-    it( "should pass 'grunt' and the task to 'run'", async () => {
+    it( "should pass 'grunt' and the task to 'run'", async function () {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
@@ -379,7 +379,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
         expect( deferred.calls[ 0 ].grunt ).to.be( grunt  );
         expect( deferred.calls[ 0 ].task  ).to.be( t.task );
     });
-    it( "should not finish the task before 'run' has settled", async () => {
+    it( "should not finish the task before 'run' has settled", async function () {
         const deferred = deferredrun();
         const t        = taskstub();
         tasks.createTaskFunction( gruntstub(), deferred.run ).call( t.task );
@@ -389,7 +389,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
         await t.finished;
         expect( t.calls.done.length ).to.be( 1 );
     });
-    it( "should call 'done()' without arguments if 'run' resolves", async () => {
+    it( "should call 'done()' without arguments if 'run' resolves", async function () {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
@@ -398,7 +398,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
         expect( await t.finished ).to.eql( [ ] );
         expect( grunt.errors     ).to.eql( [ ] );
     });
-    it( "should log the error and call 'done( false )' if 'run' rejects", async () => {
+    it( "should log the error and call 'done( false )' if 'run' rejects", async function () {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
@@ -408,7 +408,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
         expect( await t.finished ).to.eql( [ false ] );
         expect( grunt.errors     ).to.eql( [ error ] );
     });
-    it( "should log the error and call 'done( false )' if 'run' throws", async () => {
+    it( "should log the error and call 'done( false )' if 'run' throws", async function () {
         const grunt = gruntstub();
         const t     = taskstub();
         const error = new Error( "run failed" );
@@ -416,7 +416,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
         expect( await t.finished ).to.eql( [ false ] );
         expect( grunt.errors     ).to.eql( [ error ] );
     });
-    it( "should log what to do and call 'done( false )' if check-outdated is missing (#110)", async () => {
+    it( "should log what to do and call 'done( false )' if check-outdated is missing (#110)", async function () {
         const original = checkoutdated.getCheckOutdatedPath;
         const cause    = Object.assign( new Error( "resolve failed" ), { code: "MODULE_NOT_FOUND" });
         const grunt    = gruntstub();
@@ -432,7 +432,7 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
         expect( grunt.errors[ 0 ].message ).to.be( "Cannot resolve the peer dependency 'check-outdated' (MODULE_NOT_FOUND). " +
                                                    "Please run: \"npm install --save-dev check-outdated\"" );
     });
-    it( "should register a task function created by 'createTaskFunction'", async () => {
+    it( "should register a task function created by 'createTaskFunction'", async function () {
         let   callArgs;
         const grunt = gruntstub();
         grunt.registerMultiTask = ( ...args ) => { callArgs = args; };
@@ -446,16 +446,16 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
     });
   });
 
-  describe( "Testing function 'registerMultiTask' of module 'checkoutdated'", () => {
+  describe( "Testing function 'registerMultiTask' of module 'checkoutdated'", function () {
     const errmsg = "Cannot read properties of undefined (reading 'registerMultiTask')";
-    it( "should not be callable without parameters", () => {
+    it( "should not be callable without parameters", function () {
         expect(() => { tasks.registerMultiTask(); }).to.throwException(( error ) => {
           // console.log( error );
           expect( error ).to.be.an( Error );
           expect( error.message ).to.be( errmsg );
         });
     });
-    it( "should be callable with parameter 'grunt' {grunt}", () => {
+    it( "should be callable with parameter 'grunt' {grunt}", function () {
         expect(() => { tasks.registerMultiTask( env.grunt ); }).not.to.throwException();
     });
   });

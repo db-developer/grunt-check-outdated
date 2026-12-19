@@ -15,10 +15,10 @@
  */
 "use strict";
 
-const fs        = require( "fs"     );
-const path      = require( "path"   );
+const fs        = require( "fs" );
+const path      = require( "path" );
 const expect    = require( "expect.js" );
-const grunt     = require( "grunt"  );
+const grunt     = require( "grunt" );
 const strings   = require( "../../../.config/strings" );
 
 describe( "00.02.config.rollup.spec.js", function () {
