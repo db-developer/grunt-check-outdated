@@ -6,7 +6,7 @@
 
 
 * [grunt-check-outdated/options/checkoutdated](#module_grunt-check-outdated/options/checkoutdated)
-    * [.getCheckOutdatedPath(grunt)](#module_grunt-check-outdated/options/checkoutdated.getCheckOutdatedPath) ⇒ <code>string</code>
+    * [.getCheckOutdatedPath([resolve])](#module_grunt-check-outdated/options/checkoutdated.getCheckOutdatedPath) ⇒ <code>string</code>
     * [.getChkOutdatedOptions()](#module_grunt-check-outdated/options/checkoutdated.getChkOutdatedOptions) ⇒ <code>object</code>
     * [.getChkOutdatedIgnoreOptions()](#module_grunt-check-outdated/options/checkoutdated.getChkOutdatedIgnoreOptions) ⇒ <code>object</code>
     * [.getOptions()](#module_grunt-check-outdated/options/checkoutdated.getOptions) ⇒ <code>Object</code>
@@ -16,14 +16,20 @@
 
 <br><a name="module_grunt-check-outdated/options/checkoutdated.getCheckOutdatedPath"></a>
 
-### grunt-check-outdated/options/checkoutdated.getCheckOutdatedPath(grunt) ⇒ <code>string</code>
-> Returns the path to the check-outdated
+### grunt-check-outdated/options/checkoutdated.getCheckOutdatedPath([resolve]) ⇒ <code>string</code>
+> Returns the path to the script of check-outdated.
 
 **Returns**: <code>string</code> - path to check-outdated  
+**Throws**:
 
-| Param | Type |
-| --- | --- |
-| grunt | <code>grunt</code> | 
+- <code>Error</code> if check-outdated cannot be resolved. The message names
+                    the error code and the command that installs
+                    check-outdated, `cause` is the original error (#110).
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| [resolve] | <code>function</code> | returns the file name for a module path and                     throws if it cannot be resolved; defaults to                     `require.resolve` (also for `null`). |
 
 
 <br><a name="module_grunt-check-outdated/options/checkoutdated.getChkOutdatedOptions"></a>
@@ -95,7 +101,8 @@
 >    into CLI arguments for the spawn call.
 
 **Returns**: <code>Promise.&lt;Object&gt;</code> - resolves with `{ args, opts }`; rejects with
-         the TypeError of `getTaskOptions` if an option has an invalid value  
+         the TypeError of `getTaskOptions` if an option has an invalid value,
+         or with the error of `getCheckOutdatedPath` if check-outdated is missing  
 
 | Param | Type | Description |
 | --- | --- | --- |

@@ -42,6 +42,47 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
         const value = chkoutdt.getCheckOutdatedPath();
         expect( value ).to.be.a( "string" );
     });
+    // #110: a missing check-outdated ends with a message that says what to do
+    [ undefined, null ].forEach(( resolve ) => {
+      it( `should return the path of the installed check-outdated if 'resolve' is ${ resolve } (#110)`, () => {
+          expect( chkoutdt.getCheckOutdatedPath( resolve )).to.be( require.resolve( "check-outdated/check-outdated.js" ));
+      });
+    });
+    it( "should pass the module path to 'resolve' and return its result (#110)", () => {
+        const calls = [ ];
+        const value = chkoutdt.getCheckOutdatedPath(( id ) => { calls.push( id ); return "/some/where/check-outdated.js"; });
+        expect( value ).to.be( "/some/where/check-outdated.js" );
+        expect( calls ).to.eql([ "check-outdated/check-outdated.js" ]);
+    });
+    [ "MODULE_NOT_FOUND", "ERR_PACKAGE_PATH_NOT_EXPORTED" ].forEach(( code ) => {
+      it( `should throw an error with message and cause if 'resolve' fails with ${ code } (#110)`, () => {
+          const cause = Object.assign( new Error( "resolve failed" ), { code });
+          expect(() => { chkoutdt.getCheckOutdatedPath(() => { throw cause; }); }).to.throwException(( error ) => {
+            expect( error         ).to.be.an( Error );
+            expect( error.message ).to.be( `Cannot resolve the peer dependency 'check-outdated' (${ code }). ` +
+                                           "Please run: \"npm install --save-dev check-outdated\"" );
+            expect( error.cause   ).to.be( cause );
+          });
+      });
+    });
+  });
+  describe( "Testing 'toArgs' without an installed check-outdated (#110)", () => {
+    const missing  = new Error( "check-outdated is missing" );
+    const original = chkoutdt.getCheckOutdatedPath;
+
+    before(() => { chkoutdt.getCheckOutdatedPath = () => { throw missing; }; });
+    after( () => { chkoutdt.getCheckOutdatedPath = original; });
+
+    it( "should reject with the error of 'getCheckOutdatedPath'", async () => {
+        let error;
+        try { await chkoutdt.toArgs( env.grunt, { options: () => ({ }) }); } catch ( e ) { error = e; }
+        expect( error ).to.be( missing );
+    });
+    it( "should not look for check-outdated if 'checkoutdated.exec' is set", async () => {
+        const exec  = "/some/where/check-outdated.js";
+        const value = await chkoutdt.toArgs( env.grunt, { options: () => ({ checkoutdated: { exec }}) });
+        expect( value.args[ 0 ]).to.be( exec );
+    });
   });
   describe( "Testing function 'getOptions' of module 'options/checkoutdated'", () => {
     it( "should be callable without parameters", () => {

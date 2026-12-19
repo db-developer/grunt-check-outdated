@@ -28,7 +28,8 @@ function _init_STRINGS() {
     ERROR_MSG_MISSING_GRUNT:          `${ errormsg } 'grunt'.`,
     ERROR_MSG_MISSING_OPTIONS:        `${ errormsg } 'options'.`,
     ERROR_MSG_MISSING_TASK:           `${ errormsg } 'task'.`,
-    ERROR_PEER_DEPENDENCY:            "peer dependency missing. Please run: \"npm install check-outdated\"",
+    ERROR_PEER_DEPENDENCY:            "Cannot resolve the peer dependency 'check-outdated'",
+    ERROR_PEER_DEPENDENCY_HINT:       "Please run: \"npm install --save-dev check-outdated\"",
     FALSE:                            `${ false }`,
     OPTIONS_COLUMNS:                  "--columns",
     OPTIONS_DEPTH:                    "--depth",
@@ -54,15 +55,29 @@ function _init_STRINGS() {
 const _STRINGS = _init_STRINGS();
 
 /**
- *  Returns the path to the check-outdated
- *
- *  @param  {grunt}   grunt
- *  @return {string}  path to check-outdated
+ *  Resolves a module path from the location of this plugin.
+ *  @ignore
  */
-module.exports.getCheckOutdatedPath = function getCheckOutdatedPath( grunt ) {
-  /* eslint-disable no-unused-vars *//* unused: catch error */
-  try { return require.resolve( _STRINGS.PATH_CHECK_OUTDATED ); }
-  catch(error) { /* istanbul ignore next */ grunt.fail.fatal( _STRINGS.ERROR_PEER_DEPENDENCY ); }
+function _resolve( id ) {
+  return require.resolve( id );
+}
+
+/**
+ *  Returns the path to the script of check-outdated.
+ *
+ *  @param  {Function} [resolve] returns the file name for a module path and
+ *                     throws if it cannot be resolved; defaults to
+ *                     `require.resolve` (also for `null`).
+ *  @return {string}   path to check-outdated
+ *  @throws {Error}    if check-outdated cannot be resolved. The message names
+ *                     the error code and the command that installs
+ *                     check-outdated, `cause` is the original error (#110).
+ */
+module.exports.getCheckOutdatedPath = function getCheckOutdatedPath( resolve ) {
+  try { return ( resolve ?? _resolve )( _STRINGS.PATH_CHECK_OUTDATED ); }
+  catch ( cause ) {
+    throw new Error( `${ _STRINGS.ERROR_PEER_DEPENDENCY } (${ cause.code }). ${ _STRINGS.ERROR_PEER_DEPENDENCY_HINT }`, { cause });
+  }
 }
 
 /**
@@ -264,7 +279,8 @@ module.exports.getTaskOptions = function getTaskOptions( task ) {
  *  @param {grunt.task} task
  *  @param {Object} [options] optional task options, as returned by `getTaskOptions`
  *  @return {Promise<Object>} resolves with `{ args, opts }`; rejects with
- *          the TypeError of `getTaskOptions` if an option has an invalid value
+ *          the TypeError of `getTaskOptions` if an option has an invalid value,
+ *          or with the error of `getCheckOutdatedPath` if check-outdated is missing
  */
 module.exports.toArgs = async function toArgs( grunt, task, options ) {
   if (( grunt === null ) || ( grunt === undefined )) {
