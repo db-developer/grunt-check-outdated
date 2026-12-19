@@ -26,7 +26,6 @@ function _init_STRINGS() {
     COLUMN_NAME:                      "name",
     COLUMN_WANTED:                    "wanted",
     ERROR_MSG_MISSING_GRUNT:          `${ errormsg } 'grunt'.`,
-    ERROR_MSG_MISSING_OPTIONS:        `${ errormsg } 'options'.`,
     ERROR_MSG_MISSING_TASK:           `${ errormsg } 'task'.`,
     ERROR_PEER_DEPENDENCY:            "Cannot resolve the peer dependency 'check-outdated'",
     ERROR_PEER_DEPENDENCY_HINT:       "Please run: \"npm install --save-dev check-outdated\"",
@@ -292,10 +291,6 @@ module.exports.toArgs = async function toArgs( grunt, task, options ) {
   }
 
   options = options ?? module.exports.getTaskOptions( task );
-  /* istanbul ignore if *//* Code is expected to never be reached */
-  if (( options === null ) || ( options === undefined )) {
-        throw new Error( _STRINGS.ERROR_MSG_MISSING_OPTIONS );
-  }
 
   const args    = [ ];
   const retval  = { args, opts: options };
