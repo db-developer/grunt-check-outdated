@@ -40,24 +40,29 @@ describe( "00.02.config.rollup.spec.js", function () {
     let loaded         = undefined;
     let loadConfigFile = undefined;
 
-    before( async function () {
+    before( function ( done ) {
       // the first start loads Rollup from a cold file cache and may take longer
       // than mocha's default of 2 seconds (#111)
       this.timeout( 20000 );
       loadConfigFile = require( "rollup/loadConfigFile" ).loadConfigFile;
-      loaded = await loadConfigFile( path.resolve( config.options.config ),
-                                     config.build.options.override );
+      loadConfigFile( path.resolve( config.options.config ), config.build.options.override )
+        .then(( value ) => { loaded = value; done(); })
+        .catch(( error ) => { done( error ); });
     });
 
     it( "should load one bundle without warnings", function () {
         expect( loaded.options ).to.have.length( 1 );
         expect( loaded.warnings.count ).to.be( 0 );
     });
-    it( "should fail if the configuration file does not exist (#111)", async function () {
-        let error = undefined;
-        try { await loadConfigFile( path.resolve( ".config/rollup/missing.config.cjs" ), { }); } catch ( e ) { error = e; }
-        expect( error ).to.be.an( Error );
-        expect( error.message ).to.contain( "missing.config.cjs" );
+    it( "should fail if the configuration file does not exist (#111)", function ( done ) {
+        loadConfigFile( path.resolve( ".config/rollup/missing.config.cjs" ), { })
+          .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                ( error ) => {
+                  expect( error ).to.be.an( Error );
+                  expect( error.message ).to.contain( "missing.config.cjs" );
+                  done();
+           })
+          .catch(( error ) => { done( error ); });
     });
     it( "should bundle src/lib/index.js and keep the Node.js modules fs and path external", function () {
         const bundle = loaded.options[ 0 ];

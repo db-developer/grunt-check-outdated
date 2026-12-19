@@ -22,7 +22,10 @@ describe( "10.00.plugin.spec.js", function () {
   let env;
 
   // mocha waits for the hook, so no test runs before the test environment is resolved (#64)
-  before( async function () { env = await constants.env; });
+  before( function ( done ) {
+    constants.env.then(( value ) => { env = value; done(); })
+                 .catch(( error ) => { done( error ); });
+  });
 
   describe( "Testing exports of module 'tasks/tasks'", function () {
     it( "'plugin' should exist", function () {
