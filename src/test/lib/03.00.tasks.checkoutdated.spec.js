@@ -174,6 +174,67 @@ describe( "03.00.tasks.checkoutdated.spec.js - Testing module 'lib/task/checkout
         throw new Error( "Should be rejected!" );
     });
   });
+  describe( "Testing function 'execute' with and without 'dryrun' (#111)", () => {
+
+    // grunt stub: records the messages and the configurations passed to spawn
+    function recordinggrunt( spawn ) {
+      const calls = { log: [ ], verbose: [ ], spawn: [ ]};
+      return { calls,
+               log:     { ok: ( msg ) => { calls.log.push( msg );     }},
+               verbose: { ok: ( msg ) => { calls.verbose.push( msg ); }},
+               util:    { spawn: ( config, callback ) => { calls.spawn.push( config ); spawn( config, callback ); }}};
+    }
+
+    // wrapper as returned by 'toArgs'
+    const wrapper = ( opts ) => ({ args: [ "check-outdated.js", "--global" ],
+                                   opts: { cwd: "/some/where", node: { exec: "/some/node" }, ...opts }});
+
+    // returns the error 'promise' rejects with
+    async function rejection( promise ) {
+      try { await promise; } catch ( error ) { return error; }
+      throw new Error( "Should be rejected!" );
+    }
+
+    [[ false, "inherit" ], [ true, "ignore" ]].forEach(([ quiet, stdio ]) => {
+      const message = `Will execute (stdio: '${ stdio }'): /some/node check-outdated.js --global`;
+
+      it( `should start check-outdated and log verbose without 'dryrun' (quiet: ${ quiet })`, async () => {
+          const grunt = recordinggrunt( stubSpawn( null, spawnResult ));
+          const value = await tasks.execute( grunt, undefined, wrapper({ dryrun: false, quiet }));
+          expect( value.result              ).to.be( spawnResult );
+          expect( grunt.calls.log           ).to.eql([ ]);
+          expect( grunt.calls.verbose       ).to.eql([ message ]);
+          expect( grunt.calls.spawn.length  ).to.be( 1 );
+          const { cmd, args, opts } = grunt.calls.spawn[ 0 ];
+          expect( cmd        ).to.be( "/some/node" );
+          expect( args       ).to.eql([ "check-outdated.js", "--global" ]);
+          expect( opts.cwd   ).to.be( "/some/where" );
+          expect( opts.stdio ).to.be( stdio );
+      });
+      it( `should only log the command line with 'dryrun', even if spawning would fail (quiet: ${ quiet })`, async () => {
+          const grunt = recordinggrunt( stubSpawn( spawnError ));
+          const value = await tasks.execute( grunt, undefined, wrapper({ dryrun: true, quiet }));
+          expect( value.result        ).to.be( undefined );
+          expect( grunt.calls.log     ).to.eql([ message ]);
+          expect( grunt.calls.verbose ).to.eql([ ]);
+          expect( grunt.calls.spawn   ).to.eql([ ]);
+      });
+    });
+    it( "should reject without 'dryrun' if check-outdated fails", async () => {
+        const grunt = recordinggrunt( stubSpawn( spawnError ));
+        const obj   = wrapper({ dryrun: false });
+        expect( await rejection( tasks.execute( grunt, undefined, obj ))).to.be( spawnError );
+        expect( grunt.calls.spawn.length ).to.be( 1 );
+        expect( obj.result ).to.be( undefined );
+    });
+    it( "should reject without 'dryrun' if 'grunt.util.spawn' throws", async () => {
+        const thrown = new TypeError( "spawn threw" );
+        const grunt  = recordinggrunt(() => { throw thrown; });
+        const obj    = wrapper({ dryrun: false });
+        expect( await rejection( tasks.execute( grunt, undefined, obj ))).to.be( thrown );
+        expect( obj.result ).to.be( undefined );
+    });
+  });
   describe( "Testing function 'runTask' of module 'checkoutdated'", () => {
     it( "should be callable without parameters but get rejected", ( done ) => {
         const errmsg = "checkoutdated.js - Function 'toArgs': missing parameter 'grunt'.";

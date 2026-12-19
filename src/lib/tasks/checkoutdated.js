@@ -112,8 +112,7 @@ module.exports.execute = async function execute( grunt, task, obj ) {
   const cmd   = options.node.exec;
 
   const logmsg = `Will execute (stdio: '${ stdio }'): ${ cmd } ${ args.join( " " )}`;
-  
-  /* istanbul ignore else */
+
   if ( options.dryrun ) {
         grunt.log.ok( logmsg );
         return obj;

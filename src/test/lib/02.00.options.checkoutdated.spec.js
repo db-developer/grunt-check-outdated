@@ -84,6 +84,37 @@ describe( "02.00.options.checkoutdated.spec.js - Testing module 'lib/options/che
         expect( value.args[ 0 ]).to.be( exec );
     });
   });
+  describe( "Testing 'toArgs' with missing options (#111)", () => {
+
+    // returns the error 'toArgs' rejects with
+    async function rejection( ...args ) {
+      try { await chkoutdt.toArgs( ...args ); } catch ( error ) { return error; }
+      throw new Error( "Should be rejected!" );
+    }
+
+    [ undefined, null ].forEach(( value ) => {
+      it( `should use the options of the task if 'options' is ${ value }`, async () => {
+          const task   = { options: () => ({ checkoutdated: { global: true }}) };
+          const result = await chkoutdt.toArgs( env.grunt, task, value );
+          expect( result.args ).to.contain( "--global" );
+      });
+      it( `should reject with a TypeError if 'options' is missing and the task has the options ${ value }`, async () => {
+          expect( await rejection( env.grunt, { options: () => value })).to.be.a( TypeError );
+      });
+      it( `should reject with a TypeError if 'getTaskOptions' returns ${ value }`, async () => {
+          const original = chkoutdt.getTaskOptions;
+          chkoutdt.getTaskOptions = () => value;
+          try     { expect( await rejection( env.grunt, env.task )).to.be.a( TypeError ); }
+          finally { chkoutdt.getTaskOptions = original; }
+      });
+    });
+    it( "should reject with a TypeError if 'options' is missing and the task has no function 'options'", async () => {
+        expect( await rejection( env.grunt, { })).to.be.a( TypeError );
+    });
+    it( "should reject with a TypeError if 'options' is no result of 'getTaskOptions'", async () => {
+        expect( await rejection( env.grunt, env.task, { })).to.be.a( TypeError );
+    });
+  });
   describe( "Testing function 'getOptions' of module 'options/checkoutdated'", () => {
     it( "should be callable without parameters", () => {
         expect(() => { chkoutdt.getOptions(); }).not.to.throwException();
