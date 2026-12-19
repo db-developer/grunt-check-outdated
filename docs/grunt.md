@@ -82,6 +82,10 @@ outdated.
 
 ### How to resolve it
 
+Once a week, Dependabot opens a pull request with all npm updates
+(`.github/dependabot.yml`). It needs no issue; merge it after the CI has
+passed. To update by hand, for example before the next weekly run:
+
 1. Run `npx grunt call_npm:outdated`. It lists the outdated packages with
    their current, wanted and latest versions.
 2. Open an issue and a branch for the update.
