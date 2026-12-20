@@ -37,7 +37,7 @@ This plugin is a grunt wrapper for [check-outdated](https://www.npmjs.com/packag
 ## requirements ##
 
 - Node.js \>= 24
-- Grunt \>= 1.0.0
+- Grunt \>= 1.3.0
 - [check-outdated](https://www.npmjs.com/package/check-outdated) \>= 3.0.0
 
 Grunt and check-outdated are peer dependencies: your project chooses
@@ -48,6 +48,11 @@ them at your own risk. If a newer check-outdated offers an argument that
 this plugin does not know yet, pass it with the option
 [`checkoutdated.opts`](#usage): its content is appended unchanged to the
 command line.
+
+If Grunt reports `nodeUtil.isError is not a function`, e.g. for a target
+that does not exist, your lockfile contains an old version of Grunt's
+package `grunt-legacy-util`. Run `npm update grunt-legacy-util` to get at
+least version 2.0.2, which supports the current Node.js.
 
 ## getting started ##
 
