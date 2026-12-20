@@ -38,6 +38,8 @@ This file records every change that affects users of the package, including chan
   `grunt >=1.3.0`, before: `>=1.0.0`). On Node.js 24, older versions report
   `nodeUtil.isError is not a function` instead of the reason, e.g. for a
   target that does not exist (#142)
+- `AI.md` follows the current template: it lists GitHub Copilot and Ollama
+  among the AI tools and plugins used (#145)
 
 ### Fixed
 
