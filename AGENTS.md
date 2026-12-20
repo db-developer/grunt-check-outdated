@@ -51,7 +51,7 @@ with `node` through `grunt.util.spawn`.
   `peerDependencies`. `build/` is the package root. `grunt dist` packs it
   into `dist/*.tgz`. No build results belong in the project root.
 - The package has no `dependencies`. `check-outdated` (`>=3.0.0`) and
-  `grunt` (`>=1.0.0`) are `peerDependencies`, open upwards, and also
+  `grunt` (`>=1.3.0`) are `peerDependencies`, open upwards, and also
   devDependencies (rule: note `strict grunt plugin conventions`, section
   "Tools and peer dependencies", in the knowledge-base vault).
 

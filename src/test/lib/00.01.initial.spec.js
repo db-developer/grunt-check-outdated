@@ -88,14 +88,14 @@ describe( "00.01.initial.spec.js", function () {
         assert.deepStrictEqual( copied, [ ], `Copied into build/: ${ copied.join( ", " )}` );
     });
   });
-  describe( "Testing the peer dependencies (#101).", function () {
+  describe( "Testing the peer dependencies (#101, #142).", function () {
     const grunt    = require( "grunt" );
     const pkg      = require( "../../../package.json" );
     const jsonfile = require( "../../../.config/grunt/jsonfile.js" );
     const merge    = jsonfile( grunt, { BUILDDIR: "build" }).build.merge;
 
     it( "package.json declares check-outdated and grunt as peer dependencies, open upwards", function () {
-        assert.deepStrictEqual( pkg.peerDependencies, { "check-outdated": ">=3.0.0", "grunt": ">=1.0.0" });
+        assert.deepStrictEqual( pkg.peerDependencies, { "check-outdated": ">=3.0.0", "grunt": ">=1.3.0" });
     });
     it( "check-outdated is a devDependency, not a dependency", function () {
         assert.strictEqual(( pkg.dependencies || { })[ "check-outdated" ], undefined );
