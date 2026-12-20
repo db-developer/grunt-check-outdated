@@ -85,6 +85,78 @@ describe( "03.00.tasks.checkoutdated.spec.js", function () {
               })
              .catch(( error ) => { done( error ); });
     });
+    // a config for the real 'grunt.util.spawn'; 'cmd' exits with code 0 if it is started
+    const realconfig = ( cwd, cmd = process.execPath ) => ({ cmd, args: [ "-e", "0" ], opts: { cwd, stdio: "ignore" }});
+
+    it( "should get rejected with a message that names a 'cwd' that does not exist (#138)", function ( done ) {
+        tasks.spawnAsync( env.grunt, realconfig( "./does-not-exist" ))
+             .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                   ( error ) => {
+                     // console.log( error );
+                     expect( error            ).to.be.an( Error );
+                     expect( error.message    ).to.be( "cwd: './does-not-exist' does not exist" );
+                     expect( error.cause.code ).to.be( "ENOENT" );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
+    });
+    it( "should get rejected with a message that names a 'cwd' that is a file (#138)", function ( done ) {
+        // Windows reports this error with the event 'error', Linux throws it
+        tasks.spawnAsync( env.grunt, realconfig( __filename ))
+             .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                   ( error ) => {
+                     // console.log( error );
+                     expect( error               ).to.be.an( Error );
+                     expect( error.message       ).to.be( `cwd: '${ __filename }' is not a directory` );
+                     expect( error.cause.syscall ).to.contain( "spawn" );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
+    });
+    [ __dirname, undefined, null ].forEach(( cwd ) => {
+      it( `should get rejected with the error of Node.js if 'cmd' does not exist and 'cwd' is ${ cwd && "a folder" } (#138)`, function ( done ) {
+          tasks.spawnAsync( env.grunt, realconfig( cwd, "./no/such/command" ))
+               .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                     ( error ) => {
+                       // console.log( error );
+                       expect( error.code    ).to.be( "ENOENT" );
+                       expect( error.message ).to.contain( "command ENOENT" );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
+      });
+      it( `should resolve if the process ends with code 0 and 'cwd' is ${ cwd && "a folder" } (#138)`, function ( done ) {
+          tasks.spawnAsync( env.grunt, realconfig( cwd ))
+               .then(( result ) => {
+                       expect( result.code ).to.be( 0 );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
+      });
+    });
+    it( "should name the 'cwd' if 'grunt.util.spawn' throws the error of the start (#138)", function ( done ) {
+        const thrown = Object.assign( new Error( "spawn ENOTDIR" ), { code: "ENOTDIR", syscall: "spawn" });
+        const grunt  = { util: { spawn: () => { throw thrown; }}};
+        tasks.spawnAsync( grunt, realconfig( __filename ))
+             .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                   ( error ) => {
+                     expect( error.message ).to.be( `cwd: '${ __filename }' is not a directory` );
+                     expect( error.cause   ).to.be( thrown );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
+    });
+    it( "should pass on an error that does not come from the start of the process (#138)", function ( done ) {
+        const thrown = new TypeError( "spawn threw" );
+        const grunt  = { util: { spawn: () => { throw thrown; }}};
+        tasks.spawnAsync( grunt, realconfig( "./does-not-exist" ))
+             .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                   ( error ) => {
+                     expect( error ).to.be( thrown );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
+    });
   });
   describe( "Testing function 'execute' of module 'checkoutdated'", function () {
     it( "should be callable without parameters but get rejected", function ( done ) {

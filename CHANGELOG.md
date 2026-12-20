@@ -30,6 +30,16 @@ This file records every change that affects users of the package, including chan
 
 - No security fixes yet
 
+## [3.0.1] - \<date\>
+
+### Fixed
+
+- If `cwd` does not exist or is not a directory, the task says so
+  (`cwd: '<path>' does not exist`) instead of `spawn <path>/node.exe ENOENT`.
+  If check-outdated cannot be started, e.g. because of a wrong `node.exec`,
+  the task fails like any other task, so `--force` continues with the next
+  task (#138)
+
 ## [3.0.0] - 2026-12-20
 
 ### Added

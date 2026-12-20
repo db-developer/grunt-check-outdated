@@ -25,7 +25,9 @@
 > The Promise resolves with the spawn result or rejects with the execution error.
 
 **Returns**: <code>Promise.&lt;Object&gt;</code> - Resolves with the spawn result object provided by Grunt,
-         or rejects with an Error if the process execution fails.  
+         or rejects with an Error if the process cannot be started or fails.
+         The message names `config.opts.cwd` if it does not exist or is not
+         a directory (#138).  
 
 | Param | Type | Description |
 | --- | --- | --- |
