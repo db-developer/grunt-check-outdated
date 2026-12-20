@@ -1,16 +1,19 @@
 # Release workflow (npm library, built with Grunt).
 # Runs when a GitHub release is published. It fails when the version in
 # package.json does not match the release tag, or when this version is
-# already on npm. It then runs the tests (including the check for
-# outdated dependencies, ESLint and the coverage thresholds of 100 %), the
-# API documentation and the build, packs build/ into dist/ and publishes
-# exactly this package to npm with the NPM_TOKEN secret.
+# already on npm. It then runs the tests (including check-outdated, ESLint
+# and the 100 % coverage thresholds) and the build, packs build/ into dist/
+# and publishes exactly this package to npm with npm trusted publishing.
 
 name: Release
 
 on:
   release:
     types: [published]
+
+permissions:
+  contents: read
+  id-token: write
 
 jobs:
   publish:
@@ -25,6 +28,7 @@ jobs:
         with:
           node-version: 24.x
           registry-url: https://registry.npmjs.org/
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci
@@ -45,9 +49,6 @@ jobs:
       - name: Run tests including coverage (check-outdated, ESLint, mocha)
         run: npx grunt test
 
-      - name: Generate API documentation
-        run: npx grunt docs
-
       - name: Build
         run: npx grunt build
 
@@ -60,5 +61,3 @@ jobs:
           version=$(node -p "require('./package.json').version")
           # "./" keeps npm from reading "dist/<file>" as a GitHub repository
           npm publish "./dist/$name-$version.tgz"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
