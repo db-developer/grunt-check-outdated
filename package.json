@@ -50,12 +50,12 @@
     "grunt-contrib-copy": "^1.0.0",
     "grunt-eslint": "^27.0.0",
     "grunt-jsdoc2md": "^4.0.0",
-    "grunt-jsonfile": "^2.0.0",
+    "grunt-jsonfile": "^3.0.0",
     "grunt-mkdir": "^1.1.0",
     "grunt-nyc-mocha": "^2.0.2",
     "load-grunt-config": "^4.0.1",
     "load-grunt-tasks": "^5.1.0",
-    "rollup": "^5.0.4"
+    "rollup": "^5.1.0"
   },
   "peerDependencies": {
     "check-outdated": ">=3.0.0",
