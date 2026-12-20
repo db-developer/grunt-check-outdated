@@ -158,7 +158,7 @@ without `--depth`. Repeat the properties the target needs.
 
 | Option | Valid values | Default | Result |
 | --- | --- | --- | --- |
-| `cwd` | a non-empty string | `process.cwd()` | working directory of check-outdated |
+| `cwd` | a non-empty string | `process.cwd()` | working directory of check-outdated; the task fails if it does not exist or is not a directory (a dry run does not check it) |
 | `dryrun` | `true`, `false` | `false` | `true`: only print the command line |
 | `quiet` | `true`, `false` | `false` | `true`: no output of check-outdated |
 | `node` | an object | `{ }` | its properties below |

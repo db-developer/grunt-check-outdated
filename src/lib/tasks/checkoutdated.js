@@ -16,6 +16,8 @@
  */
 "use strict";
 
+const fs        = require( "fs" );
+
 const constants = require( "../constants" );
 const options   = require( "../options/checkoutdated" );
 
@@ -45,6 +47,25 @@ function _init_STRINGS() {
 const _STRINGS = _init_STRINGS();
 
 /**
+ *  Returns the error to report if the start of a process failed.
+ *
+ *  Node.js reports a missing working directory as ENOENT of the command, not
+ *  of the directory. If `cwd` is the reason, the returned error names it and
+ *  keeps the original error in `cause`; any other error is returned unchanged.
+ *  @ignore
+ */
+function _toSpawnError( error, cwd ) {
+  if (( ! error.syscall ) || ( typeof cwd !== "string" )) { return error; }
+  if ( ! fs.existsSync( cwd )) {
+    return new Error( `cwd: '${ cwd }' does not exist`, { cause: error });
+  }
+  if ( ! fs.statSync( cwd ).isDirectory()) {
+    return new Error( `cwd: '${ cwd }' is not a directory`, { cause: error });
+  }
+  return error;
+}
+
+/**
  * Promisified adapter for `grunt.util.spawn`.
  *
  * Wraps the callback-based `grunt.util.spawn` API into a Promise so it can be
@@ -64,17 +85,22 @@ const _STRINGS = _init_STRINGS();
  *
  * @returns {Promise<Object>}
  *          Resolves with the spawn result object provided by Grunt,
- *          or rejects with an Error if the process execution fails.
+ *          or rejects with an Error if the process cannot be started or fails.
+ *          The message names `config.opts.cwd` if it does not exist or is not
+ *          a directory (#138).
  */
 module.exports.spawnAsync = function spawnAsync(grunt, config) {
-  return new Promise((resolve, reject) => {
-    grunt.util.spawn(config, (error, result) => {
-      if (error) {
-        reject(error);
-      } else {
-        resolve(result);
-      }
-    });
+  return new Promise(( resolve, reject ) => {
+    const fail = ( error ) => { reject( _toSpawnError( error, config?.opts?.cwd )); };
+    try {
+      const child = grunt.util.spawn( config, ( error, result ) => {
+        if ( error ) { reject( error );   }
+        else         { resolve( result ); }
+      });
+      // Grunt does not handle this event; there is no child if it did not find the command
+      child?.on( "error", fail );
+    }
+    catch ( error ) { fail( error ); }
   });
 }
 
