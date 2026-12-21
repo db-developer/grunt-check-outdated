@@ -153,7 +153,7 @@ that is not set, `undefined` or `null` gets its default (`null` resets a
 value set on the task level for one target). Keys the plugin does not
 know are ignored and not passed on. Any other value makes the task fail
 with `Invalid option '<option>': expected <valid values>, got <value>`.
-Strings are not converted: `"false"` is not `false`, `"5"` is not `5`.
+Strings are not converted: `"false"` is not `false`, `"5"` is not `5`. Functions are not supported as option values (neither as an option nor inside arrays or objects).
 
 Grunt merges the options of the task level and of a target only at the
 top level. A target that sets `node` or `checkoutdated` replaces the whole
