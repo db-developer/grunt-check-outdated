@@ -155,6 +155,12 @@ know are ignored and not passed on. Any other value makes the task fail
 with `Invalid option '<option>': expected <valid values>, got <value>`.
 Strings are not converted: `"false"` is not `false`, `"5"` is not `5`.
 
+Functions are not supported as option values, neither as an option nor
+inside one. A Grunt configuration is data: a configuration in a `*.json`
+file cannot hold a function, and no option of this task needs one.
+check-outdated gets every option as part of its command line, which is
+made of strings: a function cannot be passed on.
+
 Grunt merges the options of the task level and of a target only at the
 top level. A target that sets `node` or `checkoutdated` replaces the whole
 object of the task level: with `checkoutdated: { depth: 3 }` on the task

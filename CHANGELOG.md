@@ -40,6 +40,9 @@ This file records every change that affects users of the package, including chan
   target that does not exist (#142)
 - `AI.md` follows the current template: it lists GitHub Copilot and Ollama
   among the AI tools and plugins used (#145)
+- The README states that functions are not supported as option values:
+  a Grunt configuration is data, and check-outdated gets every option as
+  part of its command line, which is made of strings (#162)
 
 ### Fixed
 
