@@ -43,6 +43,10 @@ This file records every change that affects users of the package, including chan
 - The README states that functions are not supported as option values:
   a Grunt configuration is data, and check-outdated gets every option as
   part of its command line, which is made of strings (#162)
+- The README classifies reading an environment variable that all
+  db-developer Grunt plugins share, such as `DRYRUN`, as a minor change,
+  although an environment that already sets it for another purpose has to
+  change it (#168)
 
 ### Fixed
 
