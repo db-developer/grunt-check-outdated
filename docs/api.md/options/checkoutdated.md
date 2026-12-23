@@ -62,10 +62,10 @@
 > Returns grunt task specific options for 'check_outdated'.
 > 
 >  Note:
->  - The options of the task are validated as the knowledge-base note
->    'strict grunt plugin conventions', section "Option values", defines it
->    (#98): not set, `undefined` and `null` apply the default; unknown keys
->    are ignored and not passed on; any other invalid value throws.
+>  - The options of the task are validated as the README, section
+>    "option values", describes it (#98): not set, `undefined` and `null`
+>    apply the default; unknown keys are ignored and not passed on; any
+>    other invalid value throws.
 >  - Column names and update types are not checked; check-outdated
 >    validates them.
 >  - Array-valued options (notably `checkoutdated.columns`) are treated as

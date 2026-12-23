@@ -2,8 +2,7 @@
  *  src/test/lib/02.01.options.validate.spec.js: grunt-check-outdated
  *
  *  Tests for the validation of the task options in lib/options/checkoutdated.js
- *  (#98), as the knowledge-base note 'strict grunt plugin conventions', section
- *  "Option values", defines it.
+ *  (#98), as the README, section "option values", describes it.
  *
  *//*
  *  © 2021 - 2026, db-developer.
