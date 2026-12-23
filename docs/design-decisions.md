@@ -93,15 +93,22 @@ local name.
 
 **Decision:** Every function of a module in `src/lib/` is exported, and
 functions of the same module call each other through `module.exports`.
+The only exception are names that start with `_` (e.g. `_init_STRINGS`
+and `_STRINGS`): such a function or constant is module-private. It is
+never exported, and only its own module uses it, by its local name.
 
 **Reason:** A test can replace a single function and check the caller in
 isolation, without a file system or a child process behind it. A
 replacement that throws reaches the error branches of the caller, so
-100 % coverage needs no `istanbul ignore`.
+100 % coverage needs no `istanbul ignore`. The prefix `_` shows at a
+glance what is never exported; it is meant for parts that no test needs
+to replace, such as the initializer of a string table.
 
 **Consequences:** Functions that only serve their own module are exported
 as well. They are not reachable from outside the package: the bundled
-entry module exports only what the package offers. A test that replaces a
+entry module exports only what the package offers. A helper function that
+other functions or modules use, or that a test checks on its own, gets no
+`_`; it is exported, e.g. from `src/lib/utils.js`. A test that replaces a
 function on the module it got from `require` restores the original
 afterwards, or the replacement leaks into later tests. A project that has
 proxyquire may load its own copy of the module instead. A function that

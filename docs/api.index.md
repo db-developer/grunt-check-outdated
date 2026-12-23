@@ -23,5 +23,14 @@
     * [.runTask()](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.runTask) ⇒ <code>Promise</code>
     * [.createTaskFunction(grunt, [run])](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.registerMultiTask)
+* [grunt-check-outdated/utils](api.md/utils.md#module_grunt-check-outdated/utils)
+    * [.KINDS](api.md/utils.md#module_grunt-check-outdated/utils.KINDS) : <code>Object.&lt;string, {expected: string, test: function()}&gt;</code>
+    * [.resolve(id)](api.md/utils.md#module_grunt-check-outdated/utils.resolve) ⇒ <code>string</code>
+    * [.isNonEmptyString(value)](api.md/utils.md#module_grunt-check-outdated/utils.isNonEmptyString) ⇒ <code>boolean</code>
+    * [.invalid(path, expected, value)](api.md/utils.md#module_grunt-check-outdated/utils.invalid) ⇒ <code>TypeError</code>
+    * [.isUnset(value)](api.md/utils.md#module_grunt-check-outdated/utils.isUnset) ⇒ <code>boolean</code>
+    * [.object([value], path)](api.md/utils.md#module_grunt-check-outdated/utils.object) ⇒ <code>Object</code>
+    * [.take(source, prefix, defaults, schema)](api.md/utils.md#module_grunt-check-outdated/utils.take) ⇒ <code>Object</code>
+    * [.toSpawnError(error, [cwd])](api.md/utils.md#module_grunt-check-outdated/utils.toSpawnError) ⇒ <code>Error</code>
 
 <!-- markdownlint-disable-file -->
