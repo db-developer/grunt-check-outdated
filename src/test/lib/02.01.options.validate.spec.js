@@ -74,23 +74,25 @@ describe( "02.01.options.validate.spec.js", function () {
     return `Invalid option '${ path }': expected ${ expected }, got ${ util.inspect( value )}`;
   }
 
+  // a function is no invalid value of a kind: structuredClone rejects it
+  // before any option is checked (see "Functions in the options", #182)
   const fn    = function someFunction() { };
   const KINDS = {
     boolean: { expected: "true or false",
                valid:    [ true, false ],
-               invalid:  [ "true", "false", 1, 0, { }, [ ], fn ]},
+               invalid:  [ "true", "false", 1, 0, { }, [ ]]},
     string:  { expected: "a non-empty string",
                valid:    [ "some/where" ],
-               invalid:  [ "", 1, true, false, { }, [ "x" ], fn ]},
+               invalid:  [ "", 1, true, false, { }, [ "x" ]]},
     strings: { expected: "an array of non-empty strings",
                valid:    [[ ], [ "a", "b" ]],
-               invalid:  [ "a", 1, true, false, { }, [ "" ], [ 1 ], [ "a", null ], fn ]},
+               invalid:  [ "a", 1, true, false, { }, [ "" ], [ 1 ], [ "a", null ]]},
     columns: { expected: "a non-empty array of non-empty strings",
                valid:    [[ "name" ], [ "name", "latest" ]],
-               invalid:  [[ ], "name", true, false, { }, [ "" ], [ 1 ], fn ]},
+               invalid:  [[ ], "name", true, false, { }, [ "" ], [ 1 ]]},
     count:   { expected: "a non-negative integer or false",
                valid:    [ 0, 14, false ],
-               invalid:  [ true, -1, 1.5, "5", NaN, Infinity, { }, [ ], fn ]}
+               invalid:  [ true, -1, 1.5, "5", NaN, Infinity, { }, [ ]]}
   };
   const DEFAULT_COLUMNS = [ "name", "current", "wanted", "latest" ];
   const OPTIONS = [
@@ -146,7 +148,7 @@ describe( "02.01.options.validate.spec.js", function () {
 
   OBJECTS.forEach(( path ) => {
     describe( `Option object '${ path }'`, function () {
-      [ "x", 1, true, false, [ ], new Date( 0 ), fn ].forEach(( value ) => {
+      [ "x", 1, true, false, [ ], new Date( 0 )].forEach(( value ) => {
         it( `invalid value ${ util.inspect( value )} throws a TypeError that names option and value`, function () {
             expect(() => { optionsOf( nest( path, value )); }).to.throwException(( error ) => {
               expect( error ).to.be.a( TypeError );
@@ -157,16 +159,33 @@ describe( "02.01.options.validate.spec.js", function () {
       it( "accepts an object without prototype", function () {
           expect(() => { optionsOf( nest( path, Object.create( null ))); }).not.to.throwException();
       });
-      it( "ignores an unknown key, also a function, and does not pass it on", function () {
-          const value = optionsOf( nest( path, { unknown: fn }));
+      it( "ignores an unknown key and does not pass it on", function () {
+          const value = optionsOf( nest( path, { unknown: 1 }));
           expect( get( value, path )).not.to.have.property( "unknown" );
       });
     });
   });
 
+  // a function anywhere in the options makes structuredClone fail before any
+  // option is checked: the task has no check of its own for functions (#182)
+  describe( "Functions in the options (#182)", function () {
+    [[ "as option 'cwd'",                          { cwd: fn }],
+     [ "as option object 'node'",                  { node: fn }],
+     [ "inside option 'checkoutdated.depth'",      { checkoutdated: { depth: fn }}],
+     [ "under an unknown top-level key",           { unknown: fn }],
+     [ "under an unknown key of 'checkoutdated'",  { checkoutdated: { unknown: fn }}]
+    ].forEach(([ where, taskopts ]) => {
+      it( `a function ${ where } throws a DataCloneError`, function () {
+          expect(() => { optionsOf( taskopts ); }).to.throwException(( error ) => {
+            expect( error.name ).to.be( "DataCloneError" );
+          });
+      });
+    });
+  });
+
   describe( "Unknown keys and the input", function () {
-    it( "an unknown top-level key holding a function is ignored", function () {
-        const value = optionsOf({ unknown: fn });
+    it( "an unknown top-level key is ignored", function () {
+        const value = optionsOf({ unknown: 1 });
         expect( value ).not.to.have.property( "unknown" );
     });
     it( "neither the input nor the defaults are changed", function ( done ) {

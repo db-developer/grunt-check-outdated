@@ -127,6 +127,30 @@ is changed later.
 **Consequences:** The assertions overlap on purpose. They are not merged
 into the type check.
 
+### Grunt packages: no helper where the natural flow decides
+
+**Context:** A Grunt plugin passes its options on to a library, e.g.
+Rollup, npm or check-outdated. A Grunt configuration is data, and none of
+these libraries can take a function.
+
+**Decision:** The plugins have no helpers that check, convert or reject a
+value that the normal flow already decides (see
+[One developer, many projects](#one-developer-many-projects)). Every
+plugin copies its options first with `structuredClone( task.options() )`,
+then checks the options it knows and drops the others. A function
+anywhere in the options, also under a key the task does not know, makes
+`structuredClone` throw a `DataCloneError`, and the task fails before it
+does any work.
+
+**Reason:** Less code means less to test. Every helper needs its own
+tests for every kind of value, and a second check of the same thing can
+disagree with the first.
+
+**Consequences:** The behavior follows Node.js: the message does not name
+the option, and if Node.js changes this behavior, the plugins change with
+it. Values that only the documentation defines (a required option, `true`
+or `false` for a switch) are still checked, because no flow decides them.
+
 ### Grunt packages: a plugin does not run itself in its own build
 
 **Context:** The grunt plugins use each other in their builds, e.g.
