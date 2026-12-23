@@ -16,10 +16,9 @@
  */
 "use strict";
 
-const fs        = require( "fs" );
-
 const constants = require( "../constants" );
 const options   = require( "../options/checkoutdated" );
+const utils     = require( "../utils" );
 
 /**
  *  Stringtable initializer
@@ -47,25 +46,6 @@ function _init_STRINGS() {
 const _STRINGS = _init_STRINGS();
 
 /**
- *  Returns the error to report if the start of a process failed.
- *
- *  Node.js reports a missing working directory as ENOENT of the command, not
- *  of the directory. If `cwd` is the reason, the returned error names it and
- *  keeps the original error in `cause`; any other error is returned unchanged.
- *  @ignore
- */
-function _toSpawnError( error, cwd ) {
-  if (( ! error.syscall ) || ( typeof cwd !== "string" )) { return error; }
-  if ( ! fs.existsSync( cwd )) {
-    return new Error( `cwd: '${ cwd }' does not exist`, { cause: error });
-  }
-  if ( ! fs.statSync( cwd ).isDirectory()) {
-    return new Error( `cwd: '${ cwd }' is not a directory`, { cause: error });
-  }
-  return error;
-}
-
-/**
  * Promisified adapter for `grunt.util.spawn`.
  *
  * Wraps the callback-based `grunt.util.spawn` API into a Promise so it can be
@@ -91,7 +71,7 @@ function _toSpawnError( error, cwd ) {
  */
 module.exports.spawnAsync = function spawnAsync(grunt, config) {
   return new Promise(( resolve, reject ) => {
-    const fail = ( error ) => { reject( _toSpawnError( error, config?.opts?.cwd )); };
+    const fail = ( error ) => { reject( utils.toSpawnError( error, config?.opts?.cwd )); };
     try {
       const child = grunt.util.spawn( config, ( error, result ) => {
         if ( error ) { reject( error );   }

@@ -17,7 +17,7 @@
  */
 "use strict";
 
-const util = require( "util" );
+const utils = require( "../utils" );
 
 /**
  *  Stringtable initializer
@@ -60,14 +60,6 @@ function _init_STRINGS() {
 const _STRINGS = _init_STRINGS();
 
 /**
- *  Resolves a module path from the location of this plugin.
- *  @ignore
- */
-function _resolve( id ) {
-  return require.resolve( id );
-}
-
-/**
  *  Returns the path to the script of check-outdated.
  *
  *  @param  {Function} [resolve] returns the file name for a module path and
@@ -79,7 +71,7 @@ function _resolve( id ) {
  *                     check-outdated, `cause` is the original error (#110).
  */
 module.exports.getCheckOutdatedPath = function getCheckOutdatedPath( resolve ) {
-  try { return ( resolve ?? _resolve )( _STRINGS.PATH_CHECK_OUTDATED ); }
+  try { return ( resolve ?? utils.resolve )( _STRINGS.PATH_CHECK_OUTDATED ); }
   catch ( cause ) {
     throw new Error( `${ _STRINGS.ERROR_PEER_DEPENDENCY } (${ cause.code }). ${ _STRINGS.ERROR_PEER_DEPENDENCY_HINT }`, { cause });
   }
@@ -137,81 +129,6 @@ module.exports.getOptions = function getOptions() {
 }
 
 /**
- *  Returns whether `value` is a non-empty string.
- *  @ignore
- */
-function _isNonEmptyString( value ) {
-  return ( typeof value === "string" ) && ( value.length > 0 );
-}
-
-/**
- *  The kinds of option values: the valid values (for the error message)
- *  and the test for them (#98).
- *  @ignore
- */
-const _KINDS = {
-  boolean:  { expected: "true or false",
-              test:     ( value ) => typeof value === "boolean" },
-  string:   { expected: "a non-empty string",
-              test:     _isNonEmptyString },
-  strings:  { expected: "an array of non-empty strings",
-              test:     ( value ) => Array.isArray( value ) && value.every( _isNonEmptyString ) },
-  columns:  { expected: "a non-empty array of non-empty strings",
-              test:     ( value ) => Array.isArray( value ) && ( value.length > 0 ) &&
-                                     value.every( _isNonEmptyString ) },
-  count:    { expected: "a non-negative integer or false",
-              test:     ( value ) => ( value === false ) || ( Number.isInteger( value ) && ( value >= 0 )) }
-};
-
-/**
- *  Returns the error for an invalid option value.
- *  @ignore
- */
-function _invalid( path, expected, value ) {
-  return new TypeError( `Invalid option '${ path }': expected ${ expected }, got ${ util.inspect( value )}` );
-}
-
-/**
- *  Returns whether `value` means "not set" (`undefined` or `null`).
- *  @ignore
- */
-function _isUnset( value ) {
-  return ( value === undefined ) || ( value === null );
-}
-
-/**
- *  Returns the option object `value`; `{ }` if it is not set.
- *  Throws a TypeError if it is no plain object.
- *  @ignore
- */
-function _object( value, path ) {
-  if ( _isUnset( value )) { return { }; }
-  const proto = ( typeof value === "object" ) ? Object.getPrototypeOf( value ) : undefined;
-  if (( proto !== Object.prototype ) && ( proto !== null )) {
-        throw _invalid( path, "an object", value );
-  }
-  return value;
-}
-
-/**
- *  Copies the known keys of `schema` from `source` into `defaults`, after
- *  checking their values. Unset values keep the default, unknown keys of
- *  `source` are ignored, arrays are copied.
- *  @ignore
- */
-function _take( source, prefix, defaults, schema ) {
-  for ( const [ key, kind ] of Object.entries( schema )) {
-        const value = source[ key ];
-        if ( _isUnset( value )) { continue; }
-        if ( ! _KINDS[ kind ].test( value )) {
-              throw _invalid( `${ prefix }${ key }`, _KINDS[ kind ].expected, value );
-        }
-        defaults[ key ] = Array.isArray( value ) ? [ ...value ] : value;
-  }
-  return defaults;
-}
-
-/**
  *  Returns grunt task specific options for 'check_outdated'.
  *
  *  Note:
@@ -239,18 +156,18 @@ function _take( source, prefix, defaults, schema ) {
  */
 module.exports.getTaskOptions = function getTaskOptions( task ) {
   const taskopts  = structuredClone( task.options());                         // #182
-  const nodeopts  = _object( taskopts.node,          "node" );                 // #97
-  const checkopts = _object( taskopts.checkoutdated, "checkoutdated" );        // #96
-  const ignopts   = _object( checkopts.ignore,       "checkoutdated.ignore" );
+  const nodeopts  = utils.object( taskopts.node,          "node" );                 // #97
+  const checkopts = utils.object( taskopts.checkoutdated, "checkoutdated" );        // #96
+  const ignopts   = utils.object( checkopts.ignore,       "checkoutdated.ignore" );
 
-  const options   = _take( taskopts, "", module.exports.getOptions(), {
+  const options   = utils.take( taskopts, "", module.exports.getOptions(), {
                       cwd:                    "string",
                       dryrun:                 "boolean",
                       quiet:                  "boolean" });
-  options.node    = _take( nodeopts, "node.", { }, {
+  options.node    = utils.take( nodeopts, "node.", { }, {
                       exec:                   "string",
                       options:                "strings" });
-  options.checkoutdated = _take( checkopts, "checkoutdated.", module.exports.getChkOutdatedOptions(), {
+  options.checkoutdated = utils.take( checkopts, "checkoutdated.", module.exports.getChkOutdatedOptions(), {
                       exec:                   "string",
                       columns:                "columns",
                       depth:                  "count",
@@ -260,7 +177,7 @@ module.exports.getTaskOptions = function getTaskOptions( task ) {
                       preferwanted:           "boolean",
                       types:                  "strings",
                       opts:                   "strings" });
-  options.checkoutdated.ignore = _take( ignopts, "checkoutdated.ignore.", module.exports.getChkOutdatedIgnoreOptions(), {
+  options.checkoutdated.ignore = utils.take( ignopts, "checkoutdated.ignore.", module.exports.getChkOutdatedIgnoreOptions(), {
                       prereleases:            "boolean",
                       devdependencies:        "boolean",
                       resolutiondependencies: "boolean",

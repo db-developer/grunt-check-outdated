@@ -52,6 +52,11 @@ This file records every change that affects users of the package, including chan
   db-developer Grunt plugins share, such as `DRYRUN`, as a minor change,
   although an environment that already sets it for another purpose has to
   change it (#168)
+- The helper functions of the options and tasks modules moved to the new
+  module `utils`, where they are exported and tested on their own, as the
+  design decision on exported functions requires. A name that starts with
+  `_` now marks a module-private function or constant. The behavior of the
+  task does not change (#185)
 
 ### Fixed
 
