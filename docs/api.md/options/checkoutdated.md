@@ -73,10 +73,14 @@
 >      If the user specifies an array in the task configuration, it fully
 >      replaces the corresponding default array.
 >  - The options of the task are not changed; the result holds copies.
+>  - The options are copied with `structuredClone` first, which rejects a
+>    function anywhere in them, also under an unknown key; the task has no
+>    check of its own for functions (#182).
 
 **Returns**: <code>Object</code> - 'check_outdated' options for grunt task  
 **Throws**:
 
+- <code>DOMException</code> `DataCloneError`, if the options hold a function
 - <code>TypeError</code> if an option has an invalid value, with the message
          `Invalid option '<path>': expected <valid values>, got <value>`.
 

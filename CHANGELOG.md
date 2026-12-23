@@ -38,6 +38,11 @@ This file records every change that affects users of the package, including chan
   `grunt >=1.3.0`, before: `>=1.0.0`). On Node.js 24, older versions report
   `nodeUtil.isError is not a function` instead of the reason, e.g. for a
   target that does not exist (#142)
+- **Breaking:** a function anywhere in the options, also under a key the
+  task does not know, makes the task fail with Node.js' `DataCloneError`
+  before it does any work. Before, a function under an unknown key was
+  ignored, and a function as the value of an option failed with
+  `Invalid option '<option>'`. The README says so (#182)
 - `AI.md` follows the current template: it lists GitHub Copilot and Ollama
   among the AI tools and plugins used (#145)
 - The README states that functions are not supported as option values:

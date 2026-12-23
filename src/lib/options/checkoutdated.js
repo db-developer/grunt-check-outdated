@@ -226,15 +226,19 @@ function _take( source, prefix, defaults, schema ) {
  *      If the user specifies an array in the task configuration, it fully
  *      replaces the corresponding default array.
  *  - The options of the task are not changed; the result holds copies.
+ *  - The options are copied with `structuredClone` first, which rejects a
+ *    function anywhere in them, also under an unknown key; the task has no
+ *    check of its own for functions (#182).
  *
  *  @param  {grunt.task}  task
  *
  *  @return {Object}  'check_outdated' options for grunt task
+ *  @throws {DOMException} `DataCloneError`, if the options hold a function
  *  @throws {TypeError} if an option has an invalid value, with the message
  *          `Invalid option '<path>': expected <valid values>, got <value>`.
  */
 module.exports.getTaskOptions = function getTaskOptions( task ) {
-  const taskopts  = task.options();
+  const taskopts  = structuredClone( task.options());                         // #182
   const nodeopts  = _object( taskopts.node,          "node" );                 // #97
   const checkopts = _object( taskopts.checkoutdated, "checkoutdated" );        // #96
   const ignopts   = _object( checkopts.ignore,       "checkoutdated.ignore" );

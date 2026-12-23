@@ -160,6 +160,10 @@ inside one. A Grunt configuration is data: a configuration in a `*.json`
 file cannot hold a function, and no option of this task needs one.
 check-outdated gets every option as part of its command line, which is
 made of strings: a function cannot be passed on.
+A function anywhere in the options, also under a key the task does not
+know, makes the task fail before it does any work: the task copies its
+options with `structuredClone`, which rejects a function with a
+`DataCloneError`.
 
 Grunt merges the options of the task level and of a target only at the
 top level. A target that sets `node` or `checkoutdated` replaces the whole
