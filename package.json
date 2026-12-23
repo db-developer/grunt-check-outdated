@@ -44,7 +44,7 @@
     "expect.js": "^0.3.1",
     "globals": "^17.15.1",
     "grunt": "^1.6.3",
-    "grunt-call-npm": "^3.0.1",
+    "grunt-call-npm": "^3.1.0",
     "grunt-call-rollup": "^3.0.0",
     "grunt-contrib-clean": "^2.0.1",
     "grunt-contrib-copy": "^1.0.0",
@@ -55,7 +55,7 @@
     "grunt-nyc-mocha": "^2.0.2",
     "load-grunt-config": "^4.0.1",
     "load-grunt-tasks": "^5.1.0",
-    "rollup": "^5.2.0"
+    "rollup": "^5.2.1"
   },
   "peerDependencies": {
     "check-outdated": ">=3.0.0",
