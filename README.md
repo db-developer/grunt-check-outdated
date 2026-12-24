@@ -152,7 +152,7 @@ The task checks every option before it starts check-outdated. An option
 that is not set, `undefined` or `null` gets its default (`null` resets a
 value set on the task level for one target). Keys the plugin does not
 know are ignored and not passed on. Any other value makes the task fail
-with `Invalid option '<option>': expected <valid values>, got <value>`.
+with `Invalid value for option '<option>': expected <valid values>, got <value>`.
 Strings are not converted: `"false"` is not `false`, `"5"` is not `5`.
 
 Functions are not supported as option values, neither as an option nor
@@ -233,6 +233,7 @@ Not part of the public interface:
 
 - the modules in `src/lib/` and the API documentation generated from them
 - the output of `check-outdated` (its table, colors and messages)
+- the log messages of the task
 
 Changes are classified as follows:
 

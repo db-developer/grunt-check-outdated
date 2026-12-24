@@ -88,7 +88,7 @@ describe( "10.01.plugin.e2e.spec.js", function () {
     });
   });
   describe( "Testing an invalid configuration (#112)", function () {
-    const errmsg = "Invalid option 'checkoutdated.columns': expected a non-empty array of non-empty strings, got 'name'";
+    const errmsg = "Invalid value for option 'checkoutdated.columns': expected a non-empty array of non-empty strings, got 'name'";
 
     it( "should log the invalid option, fail with exit code 3 and not run the next target", function () {
         const result = run([ "invalid", "reset" ]);
