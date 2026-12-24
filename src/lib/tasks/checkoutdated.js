@@ -87,12 +87,22 @@ module.exports.spawnAsync = function spawnAsync(grunt, config) {
 }
 
 /**
- *  Return a promise for executing
- *    'node --[node opts] check-outdated --[opts]'
+ *  Runs check-outdated with node:
+ *    'node [node options] check-outdated [arguments]'
  *
- *  @param  {grunt}       grunt the runtime 'instance' of grunt.
- *  @param  {grunt.task}  task  the current task
- *  @param  {Object}      obj wrapper for options and arguments.
+ *  With `obj.opts.dryrun`, it only logs the command line and does not
+ *  start check-outdated.
+ *
+ *  @async
+ *  @param   {grunt}      grunt the runtime 'instance' of grunt.
+ *  @param   {grunt.task} task  the current task
+ *  @param   {Object}     obj   wrapper for arguments and options, as
+ *                              returned by `toArgs`: `{ args, opts }`.
+ *  @returns {Promise<Object>} resolves with `obj`; unless it is a dry run,
+ *                              `obj.result` holds the result of the spawn.
+ *  @throws  {Error} if `obj`, `obj.args`, `obj.opts`, `obj.opts.cwd` or
+ *                   `obj.opts.node.exec` is missing; the error of
+ *                   `spawnAsync` if check-outdated cannot be started or fails.
  */
 module.exports.execute = async function execute( grunt, task, obj ) {
   if ( ! obj ) {
@@ -139,9 +149,16 @@ module.exports.execute = async function execute( grunt, task, obj ) {
 }
 
 /**
- *  Run the check-outdated task.
+ *  Runs the check-outdated task:
+ *    1. converts the options of `task` into arguments with `toArgs`;
+ *    2. runs check-outdated with them using `execute`.
  *
- *  @return {Promise} ... required by callee to terminate async call (on "then")
+ *  @async
+ *  @param   {grunt}      grunt the runtime 'instance' of grunt.
+ *  @param   {grunt.task} task  the current task
+ *  @returns {Promise<Object>} resolves with the object of `execute`.
+ *  @throws  {Error} the error of `toArgs` (invalid option, missing
+ *                   check-outdated) or of `execute`.
  */
 module.exports.runTask = async function runTask( grunt, task ) {
   const obj = options.toArgs(grunt, task);

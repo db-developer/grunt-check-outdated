@@ -9,8 +9,8 @@
 
 * [grunt-check-outdated/tasks/checkoutdated](#module_grunt-check-outdated/tasks/checkoutdated)
     * [.spawnAsync(grunt, config)](#module_grunt-check-outdated/tasks/checkoutdated.spawnAsync) ⇒ <code>Promise.&lt;Object&gt;</code>
-    * [.execute(grunt, task, obj)](#module_grunt-check-outdated/tasks/checkoutdated.execute)
-    * [.runTask()](#module_grunt-check-outdated/tasks/checkoutdated.runTask) ⇒ <code>Promise</code>
+    * [.execute(grunt, task, obj)](#module_grunt-check-outdated/tasks/checkoutdated.execute) ⇒ <code>Promise.&lt;Object&gt;</code>
+    * [.runTask(grunt, task)](#module_grunt-check-outdated/tasks/checkoutdated.runTask) ⇒ <code>Promise.&lt;Object&gt;</code>
     * [.createTaskFunction(grunt, [run])](#module_grunt-check-outdated/tasks/checkoutdated.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](#module_grunt-check-outdated/tasks/checkoutdated.registerMultiTask)
 
@@ -41,24 +41,48 @@
 
 <br><a name="module_grunt-check-outdated/tasks/checkoutdated.execute"></a>
 
-### grunt-check-outdated/tasks/checkoutdated.execute(grunt, task, obj)
-> Return a promise for executing
->    'node --[node opts] check-outdated --[opts]'
+### grunt-check-outdated/tasks/checkoutdated.execute(grunt, task, obj) ⇒ <code>Promise.&lt;Object&gt;</code>
+> Runs check-outdated with node:
+>    'node [node options] check-outdated [arguments]'
+> 
+>  With `obj.opts.dryrun`, it only logs the command line and does not
+>  start check-outdated.
+
+**Returns**: <code>Promise.&lt;Object&gt;</code> - resolves with `obj`; unless it is a dry run,
+                             `obj.result` holds the result of the spawn.  
+**Throws**:
+
+- <code>Error</code> if `obj`, `obj.args`, `obj.opts`, `obj.opts.cwd` or
+                  `obj.opts.node.exec` is missing; the error of
+                  `spawnAsync` if check-outdated cannot be started or fails.
 
 
 | Param | Type | Description |
 | --- | --- | --- |
 | grunt | <code>grunt</code> | the runtime 'instance' of grunt. |
 | task | <code>grunt.task</code> | the current task |
-| obj | <code>Object</code> | wrapper for options and arguments. |
+| obj | <code>Object</code> | wrapper for arguments and options, as                              returned by `toArgs`: `{ args, opts }`. |
 
 
 <br><a name="module_grunt-check-outdated/tasks/checkoutdated.runTask"></a>
 
-### grunt-check-outdated/tasks/checkoutdated.runTask() ⇒ <code>Promise</code>
-> Run the check-outdated task.
+### grunt-check-outdated/tasks/checkoutdated.runTask(grunt, task) ⇒ <code>Promise.&lt;Object&gt;</code>
+> Runs the check-outdated task:
+>    1. converts the options of `task` into arguments with `toArgs`;
+>    2. runs check-outdated with them using `execute`.
 
-**Returns**: <code>Promise</code> - ... required by callee to terminate async call (on "then")  
+**Returns**: <code>Promise.&lt;Object&gt;</code> - resolves with the object of `execute`.  
+**Throws**:
+
+- <code>Error</code> the error of `toArgs` (invalid option, missing
+                  check-outdated) or of `execute`.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| grunt | <code>grunt</code> | the runtime 'instance' of grunt. |
+| task | <code>grunt.task</code> | the current task |
+
 
 <br><a name="module_grunt-check-outdated/tasks/checkoutdated.createTaskFunction"></a>
 
