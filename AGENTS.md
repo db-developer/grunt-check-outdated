@@ -53,16 +53,13 @@ Node.js 24 or later is required.
 
 - `npx grunt test`: `call_npm:outdated`, ESLint, `clean` (removes `build/`,
   `dist/coverage/`, `src/test/tmp/` and `dist/*.tgz`), `mkdir`, `copy:test`,
-  then `nyc_mocha:test_and_coverage` on `src/test/lib/**/*.spec.js`. Tests
-  and coverage run in one
-  pass. CI and the release workflow run it after `npm ci`;
-  `package-lock.json` is committed.
+  then `nyc_mocha:test_and_coverage` on `src/test/lib/**/*.spec.js`; the
+  thresholds apply per file. It is the one test run, with lint and coverage
+  (see `docs/grunt.md`, "One test run with lint and coverage"). CI and the
+  release workflow run it after `npm ci`; `package-lock.json` is committed.
 - Why `call_npm:outdated` runs instead of `check_outdated`, and how to
   resolve or exclude an outdated dependency: `docs/grunt.md`, sections
   "Tests fail on outdated dependencies" and "Deviations".
-- `npx grunt coverage`: the same chain without `call_npm:outdated`; ESLint
-  runs. The thresholds apply per file. It shows whether a change itself is
-  sound while a dependency is outdated.
 - `npx grunt build`: ESLint, cleans `build/`, copies, writes
   `build/package.json`, Rollup.
 - `npx grunt docs`: ESLint, then jsdoc2md from `src/lib/` to `docs/api.md/`
