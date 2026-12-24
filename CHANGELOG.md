@@ -32,6 +32,14 @@ This file records every change that affects users of the package, including chan
 
 ## [4.0.0] - \<date\>
 
+### Added
+
+- The environment variable `DRYRUN` switches on a dry run if the option
+  `dryrun` is not set: `"true"` runs dry, `"false"` runs check-outdated,
+  any other value but `""` makes the task fail. The option wins over the
+  variable; the README, section "dry run", shows how to empty a `DRYRUN`
+  that another tool sets (#156)
+
 ### Changed
 
 - **Breaking:** requires Grunt 1.3.0 or later (peer dependency

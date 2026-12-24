@@ -4,12 +4,14 @@
 ## grunt-check-outdated/options/checkoutdated
 > src/lib/options/checkoutdated.js: grunt-check-outdated
 > 
->  Validates the options of the task and converts them into the arguments of
->  the check-outdated command line.
+>  Validates the options of the task, reads the environment variable DRYRUN
+>  and converts the options into the arguments of the check-outdated command
+>  line.
 
 
 * [grunt-check-outdated/options/checkoutdated](#module_grunt-check-outdated/options/checkoutdated)
     * [.getCheckOutdatedPath([resolve])](#module_grunt-check-outdated/options/checkoutdated.getCheckOutdatedPath) ⇒ <code>string</code>
+    * [.getDryrun([value])](#module_grunt-check-outdated/options/checkoutdated.getDryrun) ⇒ <code>boolean</code>
     * [.getChkOutdatedOptions()](#module_grunt-check-outdated/options/checkoutdated.getChkOutdatedOptions) ⇒ <code>object</code>
     * [.getChkOutdatedIgnoreOptions()](#module_grunt-check-outdated/options/checkoutdated.getChkOutdatedIgnoreOptions) ⇒ <code>object</code>
     * [.getOptions()](#module_grunt-check-outdated/options/checkoutdated.getOptions) ⇒ <code>Object</code>
@@ -33,6 +35,35 @@
 | Param | Type | Description |
 | --- | --- | --- |
 | [resolve] | <code>function</code> | returns the file name for a module path and                     throws if it cannot be resolved; defaults to                     `require.resolve` (also for `null`). |
+
+
+<br><a name="module_grunt-check-outdated/options/checkoutdated.getDryrun"></a>
+
+### grunt-check-outdated/options/checkoutdated.getDryrun([value]) ⇒ <code>boolean</code>
+> Determines whether the task runs as a dry run (#156). The first of
+>  these that is set applies:
+> 
+>  1. the option `dryrun`: `true` or `false`; `null` and `undefined`
+>     count as not set;
+>  2. the environment variable `DRYRUN`: `"true"` or `"false"`; not set
+>     or `""` counts as not set;
+>  3. the default `false`.
+> 
+>  `DRYRUN` is read only if the option is not set.
+
+**Returns**: <code>boolean</code> - `true` for a dry run  
+**Throws**:
+
+- <code>TypeError</code> If `value` is neither `true`, `false`,
+                                  `null` nor `undefined`, or if the option
+                                  is not set and `DRYRUN` is neither
+                                  `"true"`, `"false"` nor `""`. Strings
+                                  are not accepted as option values.
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| [value] | <code>boolean</code>, <code>null</code> | The value of the option `dryrun` |
 
 
 <br><a name="module_grunt-check-outdated/options/checkoutdated.getChkOutdatedOptions"></a>
@@ -76,13 +107,16 @@
 >  - The options are copied with `structuredClone` first, which rejects a
 >    function anywhere in them, also under an unknown key; the task has no
 >    check of its own for functions (#182).
+>  - `dryrun` is determined by `getDryrun`: if the option is not set, the
+>    environment variable `DRYRUN` decides (#156).
 
 **Returns**: <code>Object</code> - 'check_outdated' options for grunt task  
 **Throws**:
 
 - <code>DOMException</code> `DataCloneError`, if the options hold a function
 - <code>TypeError</code> if an option has an invalid value, with the message
-         `Invalid value for option '<path>': expected <valid values>, got <value>`.
+         `Invalid value for option '<path>': expected <valid values>, got <value>`,
+         or if `DRYRUN` decides and has an invalid value
 
 
 | Param | Type |

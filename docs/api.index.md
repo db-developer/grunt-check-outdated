@@ -10,6 +10,7 @@
     * [.toArgs(grunt, task)](api.md/options/index.md#module_grunt-check-outdated/options.toArgs) ⇒ <code>Object</code>
 * [grunt-check-outdated/options/checkoutdated](api.md/options/checkoutdated.md#module_grunt-check-outdated/options/checkoutdated)
     * [.getCheckOutdatedPath([resolve])](api.md/options/checkoutdated.md#module_grunt-check-outdated/options/checkoutdated.getCheckOutdatedPath) ⇒ <code>string</code>
+    * [.getDryrun([value])](api.md/options/checkoutdated.md#module_grunt-check-outdated/options/checkoutdated.getDryrun) ⇒ <code>boolean</code>
     * [.getChkOutdatedOptions()](api.md/options/checkoutdated.md#module_grunt-check-outdated/options/checkoutdated.getChkOutdatedOptions) ⇒ <code>object</code>
     * [.getChkOutdatedIgnoreOptions()](api.md/options/checkoutdated.md#module_grunt-check-outdated/options/checkoutdated.getChkOutdatedIgnoreOptions) ⇒ <code>object</code>
     * [.getOptions()](api.md/options/checkoutdated.md#module_grunt-check-outdated/options/checkoutdated.getOptions) ⇒ <code>Object</code>

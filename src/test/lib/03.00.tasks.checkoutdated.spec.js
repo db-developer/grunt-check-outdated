@@ -414,6 +414,24 @@ describe( "03.00.tasks.checkoutdated.spec.js", function () {
            })
           .catch(( error ) => { done( error ); });
     });
+    [[ "true",  { },               0, "only log the command line" ],
+     [ "true",  { dryrun: false }, 1, "start check-outdated, because the option 'dryrun' wins" ],
+     [ "false", { },               1, "start check-outdated" ]].forEach(([ envvalue, taskopts, spawns, label ]) => {
+      it( `should ${ label } with DRYRUN '${ envvalue }' and the options ${ JSON.stringify( taskopts )} (#156)`, function ( done ) {
+          const calls = [ ];
+          const task  = { options: () => taskopts };
+          process.env.DRYRUN = envvalue;
+          withSpawn(( config, callback ) => { calls.push( config ); callback( null, spawnResult ); },
+                    () => tasks.runTask( env.grunt, task ))
+            .finally(() => { delete process.env.DRYRUN; })
+            .then(( value ) => {
+                    expect( calls.length   ).to.be( spawns );
+                    expect( value.opts.dryrun ).to.be( spawns === 0 );
+                    done();
+             })
+            .catch(( error ) => { done( error ); });
+      });
+    });
   });
   describe( "Testing function 'createTaskFunction' of module 'checkoutdated'", function () {
 

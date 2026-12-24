@@ -14,6 +14,7 @@
  */
 "use strict";
 
+const util      = require( "util" );
 const expect    = require( "expect.js" );
 const constants = require( "./00.00.constants" );
 
@@ -28,7 +29,24 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
 
   const chkoutdt = require( "../../lib/options/checkoutdated" );
 
+  // runs 'fn' with the environment variable DRYRUN set to 'value' ('undefined': not set) (#156)
+  function withDryrunEnv( value, fn ) {
+    const original = process.env.DRYRUN;
+    if ( value === undefined ) { delete process.env.DRYRUN;  }
+    else                       { process.env.DRYRUN = value; }
+    try     { return fn(); }
+    finally {
+      if ( original === undefined ) { delete process.env.DRYRUN;     }
+      else                          { process.env.DRYRUN = original; }
+    }
+  }
+
   describe( "Testing exports of module 'options/checkoutdated'", function () {
+    it( "Function 'getDryrun' should exist (#156)", function () {
+        expect( chkoutdt.getDryrun      ).not.to.be( undefined  );
+        expect( chkoutdt.getDryrun      ).not.to.be( null       );
+        expect( chkoutdt.getDryrun      ).to.be.a(   "function" );
+    });
     it( "Function 'getCheckOutdatedPath' should exist", function () {
         expect( chkoutdt.getCheckOutdatedPath ).not.to.be( undefined  );
         expect( chkoutdt.getCheckOutdatedPath ).not.to.be( null       );
@@ -131,6 +149,81 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
     it( "should throw a TypeError if 'options' is no result of 'getTaskOptions'", function () {
         expect(() => { chkoutdt.toArgs( env.grunt, env.task, { }); }).to.throwException(( error ) => {
           expect( error ).to.be.a( TypeError );
+        });
+    });
+  });
+  describe( "Testing function 'getDryrun' of module 'options/checkoutdated' (#156)", function () {
+    const MSG_OPTION     = "Invalid value for option 'dryrun': expected true or false, got";
+    const MSG_ENV        = "Invalid value for environment variable 'DRYRUN': expected \"true\" or \"false\", got";
+    // option values that count as not set, and invalid option values
+    const UNSET_OPTION   = [ undefined, null ];
+    const INVALID_OPTION = [ "true", "false", "", 0, 1, { }, [ ], new Boolean( true ) ];
+    // values of DRYRUN that count as not set, and invalid values of DRYRUN
+    const UNSET_ENV      = [ undefined, "" ];
+    const INVALID_ENV    = [ "1", "0", "yes", "no", "TRUE", "False", " true" ];
+
+    // expects 'fn' to throw a TypeError with message 'errmsg'
+    function expectTypeError( fn, errmsg ) {
+      expect( fn ).to.throwException(( error ) => {
+        expect( error ).to.be.a( TypeError );
+        expect( error.message ).to.be( errmsg );
+      });
+    }
+
+    [ ...UNSET_ENV, "true", "false", ...INVALID_ENV ].forEach(( envvalue ) => {
+      [ true, false ].forEach(( value ) => {
+        it( `should return ${ value } for option ${ value } and DRYRUN ${ util.inspect( envvalue )}`, function () {
+            expect( withDryrunEnv( envvalue, () => chkoutdt.getDryrun( value ))).to.be( value );
+        });
+      });
+      INVALID_OPTION.forEach(( value ) => {
+        it( `should throw for option ${ util.inspect( value )} and DRYRUN ${ util.inspect( envvalue )}`, function () {
+            expectTypeError(() => { withDryrunEnv( envvalue, () => chkoutdt.getDryrun( value )); },
+                            `${ MSG_OPTION } ${ util.inspect( value )}` );
+        });
+      });
+    });
+    UNSET_OPTION.forEach(( value ) => {
+      UNSET_ENV.forEach(( envvalue ) => {
+        it( `should return the default false for option ${ value } and DRYRUN ${ util.inspect( envvalue )}`, function () {
+            expect( withDryrunEnv( envvalue, () => chkoutdt.getDryrun( value ))).to.be( false );
+        });
+      });
+      it( `should return true for option ${ value } and DRYRUN "true"`, function () {
+          expect( withDryrunEnv( "true", () => chkoutdt.getDryrun( value ))).to.be( true );
+      });
+      it( `should return false for option ${ value } and DRYRUN "false"`, function () {
+          expect( withDryrunEnv( "false", () => chkoutdt.getDryrun( value ))).to.be( false );
+      });
+      INVALID_ENV.forEach(( envvalue ) => {
+        it( `should throw for option ${ value } and DRYRUN ${ util.inspect( envvalue )}`, function () {
+            expectTypeError(() => { withDryrunEnv( envvalue, () => chkoutdt.getDryrun( value )); },
+                            `${ MSG_ENV } ${ util.inspect( envvalue )}` );
+        });
+      });
+    });
+    it( "should be callable without parameter and return the default false without DRYRUN", function () {
+        expect( withDryrunEnv( undefined, () => chkoutdt.getDryrun())).to.be( false );
+    });
+  });
+  describe( "Testing 'getTaskOptions' and 'toArgs' with the environment variable DRYRUN (#156)", function () {
+    it( "should switch on the dry run if 'dryrun' is not set and DRYRUN is \"true\"", function () {
+        const task = { options: () => ({ }) };
+        expect( withDryrunEnv( "true", () => chkoutdt.getTaskOptions( task ).dryrun )).to.be( true );
+    });
+    it( "should let the option 'dryrun' false win over DRYRUN \"true\"", function () {
+        const task = { options: () => ({ dryrun: false }) };
+        expect( withDryrunEnv( "true", () => chkoutdt.getTaskOptions( task ).dryrun )).to.be( false );
+    });
+    it( "should let a target reset 'dryrun' with null, so that DRYRUN decides", function () {
+        const task = { options: () => ({ dryrun: null }) };
+        expect( withDryrunEnv( "true", () => chkoutdt.getTaskOptions( task ).dryrun )).to.be( true );
+    });
+    it( "should make 'toArgs' throw for an invalid DRYRUN before it builds any argument", function () {
+        const task = { options: () => ({ }) };
+        expect(() => { withDryrunEnv( "yes", () => chkoutdt.toArgs( env.grunt, task )); }).to.throwException(( error ) => {
+          expect( error         ).to.be.a( TypeError );
+          expect( error.message ).to.be( "Invalid value for environment variable 'DRYRUN': expected \"true\" or \"false\", got 'yes'" );
         });
     });
   });
