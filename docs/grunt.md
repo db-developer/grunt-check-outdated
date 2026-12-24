@@ -24,12 +24,13 @@ Grunt is a devDependency of this project. Run its tasks with
 
 | Task | Steps | Result |
 | --- | --- | --- |
-| `test` | `call_npm:outdated`, `eslint`, `clean`, `mkdir`, `copy:test`, `nyc_mocha` | Fails on an outdated dependency, a lint error, a failing test or a coverage below 100 %; coverage report in `dist/coverage/` |
-| `coverage` | `eslint`, `clean`, `mkdir`, `copy:test`, `nyc_mocha` | Lint and tests with coverage, without the check for outdated dependencies |
+| `test` | `call_npm:outdated`, `eslint`, `clean`, `mkdir`, `copy:test`, `nyc_mocha:test_and_coverage` | Fails on an outdated dependency, a lint error, a failing test or a coverage below 100 %; coverage report in `dist/coverage/` |
+| `coverage` | `eslint`, `clean`, `mkdir`, `copy:test`, `nyc_mocha:test_and_coverage` | Lint and tests with coverage, without the check for outdated dependencies |
 | `docs` | `eslint`, `jsdoc2md` | API documentation of `src/lib/` in `docs/api.md/`, with the index `docs/api.index.md` |
 | `build` | `eslint`, `clean:build`, `mkdir`, `copy:build`, `jsonfile`, `rollup_build` | Package root `build/`: bundled entry module, `tasks/`, `AI.md`, `CHANGELOG.md`, `LICENSE`, `README.md` and a `package.json` without `scripts` and `devDependencies` |
 | `dist` | `clean:dist`, `call_npm:pack` | `dist/grunt-check-outdated-<version>.tgz`; run `build` first |
-| `all` | `test`, `docs`, `build`, `dist` | Everything above; also the default task (`npx grunt`) |
+| `test_package` | `dist`, `clean:package`, `call_npm:current`, `call_npm:lowest`, `nyc_mocha:package` | Packs `build/` and tests the packed plugin in an empty project, with the current and with the lowest supported versions of `check-outdated` and `grunt` (see [Testing](#testing)); run `build` first |
+| `all` | `test`, `docs`, `build`, `test_package` | Everything above; also the default task (`npx grunt`) |
 
 ## Testing
 
@@ -66,6 +67,34 @@ Within a file, every parameter of a function is tested with `null` and
 test file gets the number of the module it belongs to; a file that does
 not match the glob never runs.
 
+The tests load `src/`, not the packed package. `npx grunt test_package`
+(after `npx grunt build`) tests the package that npm gets: it packs
+`build/` into `dist/` and installs the `.tgz` twice into an empty project
+below `src/test/tmp/package/`:
+
+- `current`: with the versions of `check-outdated` and `grunt` that this
+  project installs (`package-lock.json`);
+- `lowest`: with the lowest versions that `peerDependencies` allows.
+
+The tests in `src/test/package/` first check that the plugin is installed
+with `tasks/tasks.js` and `lib/index.js`, and that `check-outdated` and
+`grunt` resolve inside the empty project in the expected versions. Then
+they run the plugin there through Grunt; the empty project has no
+dependencies, so check-outdated reports them as up to date:
+
+- the code examples of the README: the usage example (target `always`),
+  the option `quiet` from an environment variable, which hides the output
+  of check-outdated, `DRYRUN=true`, which only prints the command line with
+  the check-outdated of the empty project and the flags of the usage
+  example, `DRYRUN=""`, which runs check-outdated, and the option
+  `dryrun: false`, which wins over `DRYRUN=true`;
+- a dry run by the option `dryrun`;
+- a target with an invalid option and a target that does not exist.
+
+The targets that must fail also check the message. The CI and the release
+workflow run `test_package` after the build; a release publishes exactly
+the tested `.tgz`.
+
 ### Deviations
 
 This project numbers its test files in part differently from the scheme
@@ -79,7 +108,9 @@ above; the files are not renamed:
   `30` to `39`;
 - `09.00`: the entry module `src/lib/index.js`;
 - `10.00` and `10.01`: the entry point of the plugin,
-  `src/tasks/tasks.js`; `10.01` runs it end to end through Grunt.
+  `src/tasks/tasks.js`; `10.01` runs it end to end through Grunt;
+- `90.01`: the packed plugin, in `src/test/package/`; it runs only with
+  `npx grunt test_package`.
 
 ## Code coverage
 
