@@ -23,7 +23,9 @@ with `node` through `grunt.util.spawn`.
   - `src/tasks/tasks.js`: the Grunt entry point. It delegates to `src/lib/`.
   - `src/lib/`: the internal implementation (task registration, options,
     the spawn of `check-outdated`).
-- Tests live in `src/test/lib/`. `grunt test` copies only the files directly
+- Tests live in `src/test/lib/`, the tests of the packed plugin in
+  `src/test/package/` with their empty project in
+  `src/test/templates/package/`. `grunt test` copies only the files directly
   in `src/test/templates/`. `src/test/templates/e2e/Gruntfile.js` holds the
   configurations of the end-to-end tests (`10.01.plugin.e2e.spec.js`), which
   use it in place, always with `dryrun`.
@@ -51,7 +53,8 @@ Node.js 24 or later is required.
 
 - `npx grunt test`: `call_npm:outdated`, ESLint, `clean` (removes `build/`,
   `dist/coverage/`, `src/test/tmp/` and `dist/*.tgz`), `mkdir`, `copy:test`,
-  then `nyc_mocha` on `src/test/**/*.spec.js`. Tests and coverage run in one
+  then `nyc_mocha:test_and_coverage` on `src/test/lib/**/*.spec.js`. Tests
+  and coverage run in one
   pass. CI and the release workflow run it after `npm ci`;
   `package-lock.json` is committed.
 - Why `call_npm:outdated` runs instead of `check_outdated`, and how to
@@ -66,11 +69,17 @@ Node.js 24 or later is required.
   and `docs/api.index.md`.
 - `npx grunt dist`: removes `dist/*.tgz`, then `npm pack ./build` into
   `dist/`.
+- `npx grunt test_package`: runs `dist`, installs the `.tgz` with the
+  current and with the lowest supported `check-outdated` and `grunt` into
+  `src/test/tmp/package/current/` and `.../lowest/`, and runs the tests in
+  `src/test/package/` there (see `docs/grunt.md`, "Testing"). Run `build`
+  first. It needs network access. The CI and the release workflow run it.
 
 ## Testing Guidelines
 
-- The tests replace `grunt.util.spawn` with a hand-written stub, so they
-  never run `check-outdated` for real.
+- The tests in `src/test/lib/` replace `grunt.util.spawn` with a
+  hand-written stub, so they never run `check-outdated` for real. Only the
+  tests of the packed plugin in `src/test/package/` do.
 
 ## Knowledge Expansion & Persistent Memory
 
