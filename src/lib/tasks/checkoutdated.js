@@ -67,14 +67,16 @@ const _STRINGS = _init_STRINGS();
  *          Resolves with the spawn result object provided by Grunt,
  *          or rejects with an Error if the process cannot be started or fails.
  *          The message names `config.opts.cwd` if it does not exist or is not
- *          a directory (#138).
+ *          a directory (#138), and check-outdated with its exit code or signal
+ *          if it fails (#153).
  */
 module.exports.spawnAsync = function spawnAsync(grunt, config) {
   return new Promise(( resolve, reject ) => {
     const fail = ( error ) => { reject( utils.toSpawnError( error, config?.opts?.cwd )); };
+    let   child; // stays undefined if Grunt calls back before 'spawn' returns
     try {
-      const child = grunt.util.spawn( config, ( error, result ) => {
-        if ( error ) { reject( error );   }
+      child = grunt.util.spawn( config, ( error, result ) => {
+        if ( error ) { reject( utils.toExitError( error, child )); }
         else         { resolve( result ); }
       });
       // Grunt does not handle this event; there is no child if it did not find the command
