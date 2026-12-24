@@ -31,6 +31,7 @@ This plugin is a grunt wrapper for [check-outdated](https://www.npmjs.com/packag
   - [Obsidian vault and its plugins](docs/obsidian.md)
   - [Design decisions and why the project deviates from common practice](docs/design-decisions.md)
   - [API of package grunt-check-outdated](docs/api.index.md)
+  - [Roadmap: goal, current state, known limits and ideas](docs/roadmap.md)
 
 [Changelog](CHANGELOG.md)
 
