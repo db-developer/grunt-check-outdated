@@ -1,8 +1,9 @@
 /**
  *  src/lib/options/checkoutdated.js: grunt-check-outdated
  *
- *  Validates the options of the task and converts them into the arguments of
- *  the check-outdated command line.
+ *  Validates the options of the task, reads the environment variable DRYRUN
+ *  and converts the options into the arguments of the check-outdated command
+ *  line.
  *
  *  @module grunt-check-outdated/options/checkoutdated
  *
@@ -17,6 +18,7 @@
  */
 "use strict";
 
+const util  = require( "util" );
 const utils = require( "../utils" );
 
 /**
@@ -31,6 +33,7 @@ function _init_STRINGS() {
     COLUMN_LATEST:                    "latest",
     COLUMN_NAME:                      "name",
     COLUMN_WANTED:                    "wanted",
+    ERROR_MSG_INVALID_DRYRUN_ENV:     "Invalid value for environment variable 'DRYRUN': expected \"true\" or \"false\", got",
     ERROR_MSG_MISSING_GRUNT:          `${ errormsg } 'grunt'.`,
     ERROR_MSG_MISSING_TASK:           `${ errormsg } 'task'.`,
     ERROR_PEER_DEPENDENCY:            "Cannot resolve the peer dependency 'check-outdated'",
@@ -60,6 +63,12 @@ function _init_STRINGS() {
 const _STRINGS = _init_STRINGS();
 
 /**
+ *  Values of the environment variable `DRYRUN` and their meaning (#156).
+ *  @ignore
+ */
+const _DRYRUN_ENV = { "true": true, "false": false };
+
+/**
  *  Returns the path to the script of check-outdated.
  *
  *  @param  {Function} [resolve] returns the file name for a module path and
@@ -75,6 +84,42 @@ module.exports.getCheckOutdatedPath = function getCheckOutdatedPath( resolve ) {
   catch ( cause ) {
     throw new Error( `${ _STRINGS.ERROR_PEER_DEPENDENCY } (${ cause.code }). ${ _STRINGS.ERROR_PEER_DEPENDENCY_HINT }`, { cause });
   }
+}
+
+/**
+ *  Determines whether the task runs as a dry run (#156). The first of
+ *  these that is set applies:
+ *
+ *  1. the option `dryrun`: `true` or `false`; `null` and `undefined`
+ *     count as not set;
+ *  2. the environment variable `DRYRUN`: `"true"` or `"false"`; not set
+ *     or `""` counts as not set;
+ *  3. the default `false`.
+ *
+ *  `DRYRUN` is read only if the option is not set.
+ *
+ *  @param   {boolean|null} [value]  The value of the option `dryrun`
+ *  @returns {boolean}               `true` for a dry run
+ *  @throws  {TypeError}             If `value` is neither `true`, `false`,
+ *                                   `null` nor `undefined`, or if the option
+ *                                   is not set and `DRYRUN` is neither
+ *                                   `"true"`, `"false"` nor `""`. Strings
+ *                                   are not accepted as option values.
+ */
+module.exports.getDryrun = function getDryrun( value ) {
+  if ( ! utils.isUnset( value )) {
+    if ( ! utils.KINDS.boolean.test( value )) {
+         throw utils.invalid( "dryrun", utils.KINDS.boolean.expected, value );
+    }
+    return value;
+  }
+
+  const env = process.env.DRYRUN;
+  if (( env === undefined ) || ( env === "" )) { return module.exports.getOptions().dryrun; }
+  if ( ! Object.hasOwn( _DRYRUN_ENV, env )) {
+       throw new TypeError( `${ _STRINGS.ERROR_MSG_INVALID_DRYRUN_ENV } ${ util.inspect( env )}` );
+  }
+  return _DRYRUN_ENV[ env ];
 }
 
 /**
@@ -146,13 +191,16 @@ module.exports.getOptions = function getOptions() {
  *  - The options are copied with `structuredClone` first, which rejects a
  *    function anywhere in them, also under an unknown key; the task has no
  *    check of its own for functions (#182).
+ *  - `dryrun` is determined by `getDryrun`: if the option is not set, the
+ *    environment variable `DRYRUN` decides (#156).
  *
  *  @param  {grunt.task}  task
  *
  *  @return {Object}  'check_outdated' options for grunt task
  *  @throws {DOMException} `DataCloneError`, if the options hold a function
  *  @throws {TypeError} if an option has an invalid value, with the message
- *          `Invalid value for option '<path>': expected <valid values>, got <value>`.
+ *          `Invalid value for option '<path>': expected <valid values>, got <value>`,
+ *          or if `DRYRUN` decides and has an invalid value
  */
 module.exports.getTaskOptions = function getTaskOptions( task ) {
   const taskopts  = structuredClone( task.options());                         // #182
@@ -162,8 +210,8 @@ module.exports.getTaskOptions = function getTaskOptions( task ) {
 
   const options   = utils.take( taskopts, "", module.exports.getOptions(), {
                       cwd:                    "string",
-                      dryrun:                 "boolean",
                       quiet:                  "boolean" });
+  options.dryrun  = module.exports.getDryrun( taskopts.dryrun );                   // #156
   options.node    = utils.take( nodeopts, "node.", { }, {
                       exec:                   "string",
                       options:                "strings" });

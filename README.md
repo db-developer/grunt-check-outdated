@@ -20,6 +20,7 @@ This plugin is a grunt wrapper for [check-outdated](https://www.npmjs.com/packag
   - [Getting started guide](#getting-started)
   - [Usage and examples](#usage)
   - [Option values](#option-values)
+  - [Dry run](#dry-run)
   - [Versioning](#versioning)
 
 - Developers
@@ -181,7 +182,7 @@ without `--depth`. Repeat the properties the target needs.
 | Option | Valid values | Default | Result |
 | --- | --- | --- | --- |
 | `cwd` | a non-empty string | `process.cwd()` | working directory of check-outdated; the task fails if it does not exist or is not a directory (a dry run does not check it) |
-| `dryrun` | `true`, `false` | `false` | `true`: only print the command line |
+| `dryrun` | `true`, `false` | `false`, or the environment variable `DRYRUN` | `true`: only print the command line, see [dry run](#dry-run) |
 | `quiet` | `true`, `false` | `false` | `true`: no output of check-outdated |
 | `node` | an object | `{ }` | its properties below |
 | `node.exec` | a non-empty string | `process.execPath` | the node executable |
@@ -216,7 +217,59 @@ task rejects a string instead of guessing its meaning, and
 `Boolean( "false" )` is `true`. Convert the value to a boolean yourself:
 
 ```javascript
-options: { dryrun: process.env.DRYRUN === "true" }   // only "true" turns the dry run on
+options: { quiet: process.env.QUIET === "true" }   // only "true" switches the output off
+```
+
+For `dryrun`, the task reads the environment variable `DRYRUN` itself,
+see [dry run](#dry-run).
+
+### dry run ###
+
+A dry run only prints the command line; check-outdated is not started. The
+first of these that is set applies:
+
+1. the option `dryrun`,
+2. the environment variable `DRYRUN`,
+3. the default `false`.
+
+| Value of the option `dryrun` | Result |
+| --- | --- |
+| `true` | dry run |
+| `false` | check-outdated runs, also if `DRYRUN` is `"true"` |
+| not set, `undefined`, `null` | `DRYRUN` decides |
+| any other value (also `"true"` and `"false"`) | the task fails |
+
+| Value of the environment variable `DRYRUN` | Result |
+| --- | --- |
+| `"true"` | dry run |
+| `"false"` | check-outdated runs |
+| not set, `""` | the default `false`: check-outdated runs |
+| any other value (`"1"`, `"yes"`, `"TRUE"`) | the task fails with `Invalid value for environment variable 'DRYRUN': expected "true" or "false", got <value>` |
+
+`DRYRUN` is read only if the option is not set. The variable is meant for
+all db-developer Grunt plugins with a `dryrun` option, so that one
+variable sends all of them into a dry run without a change to the
+Gruntfile:
+
+```bash
+DRYRUN=true grunt check_outdated
+```
+
+A target that must always run sets the option, which wins over the
+variable:
+
+```javascript
+always: { options: { dryrun: false }}   // runs check-outdated, also with DRYRUN=true
+```
+
+The task reads `DRYRUN` since version 4.0.0. If your environment already
+sets `DRYRUN` for another tool, the task now runs dry (`"true"`) or fails
+(any value but `"true"`, `"false"` and `""`). Set the option `dryrun` in
+the targets, or empty the variable for the Grunt run, which counts as not
+set:
+
+```bash
+DRYRUN= grunt check_outdated
 ```
 
 ## versioning ##
@@ -229,7 +282,8 @@ The public interface of the plugin is:
   `grunt.loadNpmTasks( "grunt-check-outdated" )`
 - the task options documented in section [usage](#usage), together with
   their defaults, and the command line flags of `check-outdated` they are
-  turned into
+  turned into, and the environment variable `DRYRUN` (see
+  [dry run](#dry-run))
 - the documented behavior: the task fails if `check-outdated` reports
   outdated dependencies or cannot be run
 - the supported Node.js version (`engines` in `package.json`) and the
@@ -254,7 +308,8 @@ Changes are classified as follows:
 - **Minor:** new options (for example for a new flag of `check-outdated`),
   additional accepted values for an option; marking an option as
   deprecated without removing it; reading an environment variable that all
-  db-developer Grunt plugins share, such as `DRYRUN`, although an
+  db-developer Grunt plugins share, such as `DRYRUN` (see
+  [dry run](#dry-run)), although an
   environment that already sets it for another purpose has to change it.
 - **Patch:** bug fixes that restore documented behavior; documentation;
   internal changes in `src/lib/` and changes to build and tests that leave

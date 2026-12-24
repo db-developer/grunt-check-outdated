@@ -18,6 +18,18 @@
 const assert    = require( "assert" );
 const constants = require( "./00.00.constants" );
 
+// Root hooks: the environment variable DRYRUN switches on a dry run (#156). It is removed for the
+// whole test run, so that no test depends on the shell that runs it, and restored afterwards.
+let dryrunenv;
+before( function () {
+  dryrunenv = process.env.DRYRUN;
+  delete process.env.DRYRUN;
+});
+after( function () {
+  if ( dryrunenv === undefined ) { delete process.env.DRYRUN;      }
+  else                           { process.env.DRYRUN = dryrunenv; }
+});
+
 describe( "00.01.initial.spec.js", function () {
   // mocha waits for the hook, so no test runs before the test environment is resolved (#64)
   before( function ( done ) {
@@ -35,6 +47,9 @@ describe( "00.01.initial.spec.js", function () {
         assert.doesNotThrow(() => {
            require( "check-outdated" );
         }, undefined, "Missing package 'check-outdated'" );
+    });
+    it( "The environment variable DRYRUN is not set while the tests run (#156)", function () {
+        assert.strictEqual( process.env.DRYRUN, undefined );
     });
   });
   describe( "Testing the content of build/ (#76).", function () {
