@@ -142,7 +142,7 @@ module.exports.execute = async function execute( grunt, task, obj ) {
  *  @return {Promise} ... required by callee to terminate async call (on "then")
  */
 module.exports.runTask = async function runTask( grunt, task ) {
-  const obj = await options.toArgs(grunt, task);
+  const obj = options.toArgs(grunt, task);
   return module.exports.execute(grunt, task, obj);
 }
 

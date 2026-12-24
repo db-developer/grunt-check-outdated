@@ -89,79 +89,49 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
     before( function () { chkoutdt.getCheckOutdatedPath = () => { throw missing; }; });
     after( function () { chkoutdt.getCheckOutdatedPath = original; });
 
-    it( "should reject with the error of 'getCheckOutdatedPath'", function ( done ) {
-        chkoutdt.toArgs( env.grunt, { options: () => ({ }) })
-                .then(( value ) => { done( new Error( "Should be rejected!" )); },
-                      ( error ) => {
-                        expect( error ).to.be( missing );
-                        done();
-                 })
-                .catch(( error ) => { done( error ); });
+    it( "should throw the error of 'getCheckOutdatedPath' (#159)", function () {
+        expect(() => { chkoutdt.toArgs( env.grunt, { options: () => ({ }) }); }).to.throwException(( error ) => {
+          expect( error ).to.be( missing );
+        });
     });
-    it( "should not look for check-outdated if 'checkoutdated.exec' is set", function ( done ) {
-        const exec = "/some/where/check-outdated.js";
-        chkoutdt.toArgs( env.grunt, { options: () => ({ checkoutdated: { exec }}) })
-                .then(( value ) => {
-                        expect( value.args[ 0 ]).to.be( exec );
-                        done();
-                 })
-                .catch(( error ) => { done( error ); });
+    it( "should not look for check-outdated if 'checkoutdated.exec' is set", function () {
+        const exec  = "/some/where/check-outdated.js";
+        const value = chkoutdt.toArgs( env.grunt, { options: () => ({ checkoutdated: { exec }}) });
+        expect( value.args[ 0 ]).to.be( exec );
     });
   });
   describe( "Testing 'toArgs' with missing options (#111)", function () {
-
-    // resolves with the error 'toArgs' rejects with
-    function rejection( ...args ) {
-      return chkoutdt.toArgs( ...args )
-                     .then(( value ) => { throw new Error( "Should be rejected!" ); },
-                           ( error ) => error );
-    }
-
     [ undefined, null ].forEach(( value ) => {
-      it( `should use the options of the task if 'options' is ${ value }`, function ( done ) {
-          const task = { options: () => ({ checkoutdated: { global: true }}) };
-          chkoutdt.toArgs( env.grunt, task, value )
-                  .then(( result ) => {
-                          expect( result.args ).to.contain( "--global" );
-                          done();
-                   })
-                  .catch(( error ) => { done( error ); });
+      it( `should use the options of the task if 'options' is ${ value }`, function () {
+          const task   = { options: () => ({ checkoutdated: { global: true }}) };
+          const result = chkoutdt.toArgs( env.grunt, task, value );
+          expect( result.args ).to.contain( "--global" );
       });
-      it( `should reject with a TypeError if 'options' is missing and the task has the options ${ value }`, function ( done ) {
-          rejection( env.grunt, { options: () => value })
-            .then(( error ) => {
-                    expect( error ).to.be.a( TypeError );
-                    done();
-             })
-            .catch(( error ) => { done( error ); });
+      it( `should throw a TypeError if 'options' is missing and the task has the options ${ value }`, function () {
+          expect(() => { chkoutdt.toArgs( env.grunt, { options: () => value }); }).to.throwException(( error ) => {
+            expect( error ).to.be.a( TypeError );
+          });
       });
-      it( `should reject with a TypeError if 'getTaskOptions' returns ${ value }`, function ( done ) {
+      it( `should throw a TypeError if 'getTaskOptions' returns ${ value }`, function () {
           const original = chkoutdt.getTaskOptions;
           chkoutdt.getTaskOptions = () => value;
-          rejection( env.grunt, env.task )
-            .finally(() => { chkoutdt.getTaskOptions = original; })
-            .then(( error ) => {
-                    expect( error ).to.be.a( TypeError );
-                    done();
-             })
-            .catch(( error ) => { done( error ); });
+          try {
+            expect(() => { chkoutdt.toArgs( env.grunt, env.task ); }).to.throwException(( error ) => {
+              expect( error ).to.be.a( TypeError );
+            });
+          }
+          finally { chkoutdt.getTaskOptions = original; }
       });
     });
-    it( "should reject with a TypeError if 'options' is missing and the task has no function 'options'", function ( done ) {
-        rejection( env.grunt, { })
-          .then(( error ) => {
-                  expect( error ).to.be.a( TypeError );
-                  done();
-           })
-          .catch(( error ) => { done( error ); });
+    it( "should throw a TypeError if 'options' is missing and the task has no function 'options'", function () {
+        expect(() => { chkoutdt.toArgs( env.grunt, { }); }).to.throwException(( error ) => {
+          expect( error ).to.be.a( TypeError );
+        });
     });
-    it( "should reject with a TypeError if 'options' is no result of 'getTaskOptions'", function ( done ) {
-        rejection( env.grunt, env.task, { })
-          .then(( error ) => {
-                  expect( error ).to.be.a( TypeError );
-                  done();
-           })
-          .catch(( error ) => { done( error ); });
+    it( "should throw a TypeError if 'options' is no result of 'getTaskOptions'", function () {
+        expect(() => { chkoutdt.toArgs( env.grunt, env.task, { }); }).to.throwException(( error ) => {
+          expect( error ).to.be.a( TypeError );
+        });
     });
   });
   describe( "Testing function 'getOptions' of module 'options/checkoutdated'", function () {
@@ -228,13 +198,9 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
             const ignore = chkoutdt.getChkOutdatedIgnoreOptions();
             expect( value.checkoutdated ).to.eql({ ...chkoutdt.getChkOutdatedOptions(), ignore });
         });
-        it( "and 'toArgs' resolves with the default arguments", function ( done ) {
-            chkoutdt.toArgs( env.grunt, task )
-                    .then(( value ) => {
-                            expect( value.args.slice( 1 )).to.eql([ "--columns", "name,current,wanted,latest" ]);
-                            done();
-                     })
-                    .catch(( error ) => { done( error ); });
+        it( "and 'toArgs' returns the default arguments", function () {
+            const value = chkoutdt.toArgs( env.grunt, task );
+            expect( value.args.slice( 1 )).to.eql([ "--columns", "name,current,wanted,latest" ]);
         });
       });
     });
@@ -247,464 +213,298 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
           const value = chkoutdt.getTaskOptions( task );
           expect( value.node ).to.eql( node );
       });
-      it( "and 'toArgs' resolves with 'node.exec' and 'node.options' before the path of check-outdated", function ( done ) {
-          chkoutdt.toArgs( env.grunt, task )
-                  .then(( value ) => {
-                          expect( value.opts.node.exec ).to.be( node.exec );
-                          expect( value.args.slice( 0, 3 )).to.eql([ ...node.options, chkoutdt.getCheckOutdatedPath() ]);
-                          done();
-                   })
-                  .catch(( error ) => { done( error ); });
+      it( "and 'toArgs' returns 'node.exec' and 'node.options' before the path of check-outdated", function () {
+          const value = chkoutdt.toArgs( env.grunt, task );
+          expect( value.opts.node.exec ).to.be( node.exec );
+          expect( value.args.slice( 0, 3 )).to.eql([ ...node.options, chkoutdt.getCheckOutdatedPath() ]);
       });
-      it( "and does not change the input", function ( done ) {
-          chkoutdt.toArgs( env.grunt, task )
-                  .then(( value ) => {
-                          expect( node ).to.eql({ exec: "/some/where/node", options: [ "--inspect", "--trace-warnings" ]});
-                          done();
-                   })
-                  .catch(( error ) => { done( error ); });
+      it( "and does not change the input", function () {
+          chkoutdt.toArgs( env.grunt, task );
+          expect( node ).to.eql({ exec: "/some/where/node", options: [ "--inspect", "--trace-warnings" ]});
       });
     });
     [[ "not set", { }],
      [ "undefined", { node: undefined }],
      [ "null",      { node: null      }]].forEach(([ label, taskopts ]) => {
-      it( `should run 'process.execPath' without node options if 'node' is ${ label } (#97)`, function ( done ) {
-          const task = { options: () => taskopts };
-          chkoutdt.toArgs( env.grunt, task )
-                  .then(( value ) => {
-                          expect( value.opts.node.exec ).to.be( process.execPath );
-                          expect( value.args[ 0 ]).to.be( chkoutdt.getCheckOutdatedPath());
-                          done();
-                   })
-                  .catch(( error ) => { done( error ); });
+      it( `should run 'process.execPath' without node options if 'node' is ${ label } (#97)`, function () {
+          const task  = { options: () => taskopts };
+          const value = chkoutdt.toArgs( env.grunt, task );
+          expect( value.opts.node.exec ).to.be( process.execPath );
+          expect( value.args[ 0 ]).to.be( chkoutdt.getCheckOutdatedPath());
       });
     });
   });
   describe( "Testing function 'toArgs' of module 'options/checkoutdated'", function () {
-    it( "should be callable without parameter 'grunt' {grunt} but get rejected", function ( done ) {
-        const errmsg  = "checkoutdated.js - Function 'toArgs': missing parameter 'grunt'.";
-        expect(() => { chkoutdt.toArgs()
-                            .then(( value ) => { done( new Error( "Should be rejected!" )); },
-                                  ( error ) => {
-                                    // console.log( error );
-                                    expect( error ).to.be.an( Error );
-                                    expect( error.message === errmsg ).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+    // toArgs is synchronous: it returns { args, opts } or throws (#159)
+    const errmsggrunt = "checkoutdated.js - Function 'toArgs': missing parameter 'grunt'.";
+    const errmsgtask  = "checkoutdated.js - Function 'toArgs': missing parameter 'task'.";
+
+    [ undefined, null ].forEach(( value ) => {
+      it( `should throw if parameter 'grunt' is ${ value } (#159)`, function () {
+          expect(() => { chkoutdt.toArgs( value, env.task ); }).to.throwException(( error ) => {
+            expect( error         ).to.be.an( Error );
+            expect( error.message ).to.be( errmsggrunt );
+          });
+      });
+      it( `should throw if parameter 'task' is ${ value } (#159)`, function () {
+          expect(() => { chkoutdt.toArgs( env.grunt, value ); }).to.throwException(( error ) => {
+            expect( error         ).to.be.an( Error );
+            expect( error.message ).to.be( errmsgtask );
+          });
+      });
     });
-    it( "should be callable without parameter 'task' {task} but get rejected", function ( done ) {
-        const errmsg  = "checkoutdated.js - Function 'toArgs': missing parameter 'task'.";
-        expect(() => { chkoutdt.toArgs( env.grunt )
-                            .then(( value ) => { done( new Error( "Should be rejected!" )); },
-                                  ( error ) => {
-                                    // console.log( error );
-                                    expect( error ).to.be.an( Error );
-                                    expect( error.message === errmsg ).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+    it( "should return { args, opts } directly, not a Promise (#159)", function () {
+        const value = chkoutdt.toArgs( env.grunt, env.task );
+        expect( value      ).not.to.be.a( Promise );
+        expect( value      ).to.be.an( "object" );
+        expect( value.args ).to.be.an( "array" );
+        expect( value.opts ).to.be.an( "object" );
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve", function ( done ) {
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+    it( "should throw the TypeError of 'getTaskOptions' for an invalid option value (#159)", function () {
+        const task = { options: () => ({ dryrun: "yes" }) };
+        expect(() => { chkoutdt.toArgs( env.grunt, task ); }).to.throwException(( error ) => {
+          expect( error ).to.be.a( TypeError );
+        });
+    });
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and return an object", function () {
+        const value = chkoutdt.toArgs( env.grunt, env.task );
+        expect( value ).to.be.an( "object" );
     });
     /** *******************************************************************************************
      *
      *  Test options...
      *
      */// *****************************************************************************************
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object", function () {
         const options = chkoutdt.getTaskOptions( env.task );
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.cwd === `${ process.cwd()} ...`)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.cwd === `${ process.cwd()} ...`)", function () {
         const options = chkoutdt.getTaskOptions( env.task );
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.opts.cwd.startsWith( process.cwd())).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.opts.cwd.startsWith( process.cwd())).to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.dryrun === false)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.dryrun === false)", function () {
         const options = chkoutdt.getTaskOptions( env.task );
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.opts.dryrun === false ).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.opts.dryrun === false ).to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.node.exec = '/some/where' )", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.node.exec = '/some/where' )", function () {
         const arg     = "/some/where";
         const options = chkoutdt.getTaskOptions( env.task );
               options.node.exec = arg;
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.opts.node.exec === arg ).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.opts.node.exec === arg ).to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.node.options = [ 'fun' ])", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.node.options = [ 'fun' ])", function () {
         const arg     = "fun";
         const options = chkoutdt.getTaskOptions( env.task );
               options.node.options = [ arg ];
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.args.includes( arg )).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.args.includes( arg )).to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.exec = '/some/path')", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.exec = '/some/path')", function () {
         const arg     = "/some/path/to/check-outdated";
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.exec = arg;
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.opts.checkoutdated.exec === arg ).to.be.ok();
-                                    expect( value.args.includes( arg )).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.opts.checkoutdated.exec === arg ).to.be.ok();
+        expect( value.args.includes( arg )).to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.prereleases = true)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.ignore.prereleases = true)", function () {
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.ignore.prereleases = true;
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.args.includes( "--ignore-pre-releases" )).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.args.includes( "--ignore-pre-releases" )).to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.devdependencies  = true)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.ignore.devdependencies  = true)", function () {
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.ignore.devdependencies  = true;
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.args.includes( "--ignore-dev-dependencies" )).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.args.includes( "--ignore-dev-dependencies" )).to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.packages = [ ])", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.ignore.packages = [ ])", function () {
         const arg     = [ ];
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.ignore.packages = arg;
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                               .then(( value ) => {
-                                       // console.log( value );
-                                       expect( value ).to.be.an( "object" );
-                                       expect( value.opts.checkoutdated.ignore.packages === arg ).to.be.ok();
-                                       expect( value.args.includes( "--ignore-packages" )).not.to.be.ok();
-                                       done();
-                                })
-                               .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.opts.checkoutdated.ignore.packages === arg ).to.be.ok();
+        expect( value.args.includes( "--ignore-packages" )).not.to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.packages = [ 'some-package' ])", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.ignore.packages = [ 'some-package' ])", function () {
         const pkg     = "some-package";
         const arg     = [ pkg ];
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.ignore.packages = arg;
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.opts.checkoutdated.ignore.packages === arg ).to.be.ok();
-                                    expect( value.args.includes( pkg )).to.be.ok();
-                                    expect( value.args.includes( "--ignore-packages" )).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.opts.checkoutdated.ignore.packages === arg ).to.be.ok();
+        expect( value.args.includes( pkg )).to.be.ok();
+        expect( value.args.includes( "--ignore-packages" )).to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.packages = 'fun')", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.ignore.packages = 'fun')", function () {
         const arg     = "fun";
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.ignore.packages = arg;
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.opts.checkoutdated.ignore.packages === arg ).to.be.ok();
-                                    expect( value.args.includes( "--ignore-packages" )).not.to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.opts.checkoutdated.ignore.packages === arg ).to.be.ok();
+        expect( value.args.includes( "--ignore-packages" )).not.to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore = undefined)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.ignore = undefined)", function () {
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.ignore = undefined;
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.opts.checkoutdated.ignore === undefined ).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.opts.checkoutdated.ignore === undefined ).to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.columns = [ 'example' ])", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.columns = [ 'example' ])", function () {
         const arg     = "example";
         const columns = [ arg ];
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.columns  = columns;
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.opts.checkoutdated.columns === columns ).to.be.ok();
-                                    expect( value.args.includes( "--columns" )).to.be.ok();
-                                    expect( value.args.includes( arg )).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.opts.checkoutdated.columns === columns ).to.be.ok();
+        expect( value.args.includes( "--columns" )).to.be.ok();
+        expect( value.args.includes( arg )).to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.columns = undefined)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.columns = undefined)", function () {
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.columns  = undefined;
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.opts.checkoutdated.columns === undefined ).to.be.ok();
-                                    expect( value.args.includes( "--columns" )).not.to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.opts.checkoutdated.columns === undefined ).to.be.ok();
+        expect( value.args.includes( "--columns" )).not.to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.depth = 5)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.depth = 5)", function () {
         const arg     = 5;
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.depth  = arg;
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.opts.checkoutdated.depth === arg ).to.be.ok();
-                                    expect( value.args.includes( "--depth" )).to.be.ok();
-                                    expect( value.args.includes( arg )).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.opts.checkoutdated.depth === arg ).to.be.ok();
+        expect( value.args.includes( "--depth" )).to.be.ok();
+        expect( value.args.includes( arg )).to.be.ok();
     });
     // #26: every value except false, undefined and null is passed on unchanged;
     //      check-outdated validates it.
     [ 0, -1 ].forEach(( arg ) => {
-      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.depth = ${ arg })`, function ( done ) {
+      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.depth = ${ arg })`, function () {
           const options = chkoutdt.getTaskOptions( env.task );
                 options.checkoutdated.depth  = arg;
-          expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                              .then(( value ) => {
-                                      const index = value.args.indexOf( "--depth" );
-                                      expect( index ).to.be.greaterThan( -1 );
-                                      expect( value.args[ index + 1 ]).to.be( arg );
-                                      done();
-                               })
-                              .catch(( error ) => { done( error ); })
-                       }).not.to.throwException();
+          const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+          const index   = value.args.indexOf( "--depth" );
+          expect( index ).to.be.greaterThan( -1 );
+          expect( value.args[ index + 1 ]).to.be( arg );
       });
     });
     [ false, undefined, null ].forEach(( arg ) => {
-      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '--depth' (options.checkoutdated.depth = ${ arg })`, function ( done ) {
+      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object without '--depth' (options.checkoutdated.depth = ${ arg })`, function () {
           const options = chkoutdt.getTaskOptions( env.task );
                 options.checkoutdated.depth  = arg;
-          expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                              .then(( value ) => {
-                                      expect( value.args.includes( "--depth" )).not.to.be.ok();
-                                      done();
-                               })
-                              .catch(( error ) => { done( error ); })
-                       }).not.to.throwException();
+          const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+          expect( value.args.includes( "--depth" )).not.to.be.ok();
       });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.global = true)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.global = true)", function () {
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.global  = true;
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.opts.checkoutdated.global === true ).to.be.ok();
-                                    expect( value.args.includes( "--global" )).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.opts.checkoutdated.global === true ).to.be.ok();
+        expect( value.args.includes( "--global" )).to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.preferwanted = true)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.preferwanted = true)", function () {
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.preferwanted = true;
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.opts.checkoutdated.preferwanted === true ).to.be.ok();
-                                    expect( value.args.includes( "--prefer-wanted" )).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.opts.checkoutdated.preferwanted === true ).to.be.ok();
+        expect( value.args.includes( "--prefer-wanted" )).to.be.ok();
     });
     // #30: flags of check-outdated 3.0 mapped to task options
     [[ "resolutiondependencies", "--ignore-resolution-dependencies" ],
      [ "linkedpackages",         "--ignore-linked-packages"         ]].forEach(([ name, flag ]) => {
-      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.ignore.${ name } = true)`, function ( done ) {
+      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.ignore.${ name } = true)`, function () {
           const options = chkoutdt.getTaskOptions( env.task );
                 options.checkoutdated.ignore[ name ] = true;
-          expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                              .then(( value ) => {
-                                      expect( value.args.includes( flag )).to.be.ok();
-                                      done();
-                               })
-                              .catch(( error ) => { done( error ); })
-                       }).not.to.throwException();
+          const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+          expect( value.args.includes( flag )).to.be.ok();
       });
       [ false, undefined, null ].forEach(( arg ) => {
-        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '${ flag }' (options.checkoutdated.ignore.${ name } = ${ arg })`, function ( done ) {
+        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object without '${ flag }' (options.checkoutdated.ignore.${ name } = ${ arg })`, function () {
             const options = chkoutdt.getTaskOptions( env.task );
                   options.checkoutdated.ignore[ name ] = arg;
-            expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                                .then(( value ) => {
-                                        expect( value.args.includes( flag )).not.to.be.ok();
-                                        done();
-                                 })
-                                .catch(( error ) => { done( error ); })
-                         }).not.to.throwException();
+            const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+            expect( value.args.includes( flag )).not.to.be.ok();
         });
       });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.types = [ 'minor', 'reverted' ])", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.types = [ 'minor', 'reverted' ])", function () {
         const arg     = [ "minor", "reverted" ];
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.types = arg;
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    const index = value.args.indexOf( "--types" );
-                                    expect( index ).to.be.greaterThan( -1 );
-                                    expect( value.args[ index + 1 ]).to.be( "minor,reverted" );
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        const index   = value.args.indexOf( "--types" );
+        expect( index ).to.be.greaterThan( -1 );
+        expect( value.args[ index + 1 ]).to.be( "minor,reverted" );
     });
     [ [ ], "minor", undefined, null ].forEach(( arg ) => {
-      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '--types' (options.checkoutdated.types = ${ JSON.stringify( arg ) })`, function ( done ) {
+      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object without '--types' (options.checkoutdated.types = ${ JSON.stringify( arg ) })`, function () {
           const options = chkoutdt.getTaskOptions( env.task );
                 options.checkoutdated.types = arg;
-          expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                              .then(( value ) => {
-                                      expect( value.args.includes( "--types" )).not.to.be.ok();
-                                      done();
-                               })
-                              .catch(( error ) => { done( error ); })
-                       }).not.to.throwException();
+          const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+          expect( value.args.includes( "--types" )).not.to.be.ok();
       });
     });
     [[ "minage",      "--min-age"       ],
      [ "minagepatch", "--min-age-patch" ]].forEach(([ name, flag ]) => {
       [ 14, 0 ].forEach(( arg ) => {
-        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.${ name } = ${ arg })`, function ( done ) {
+        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.${ name } = ${ arg })`, function () {
             const options = chkoutdt.getTaskOptions( env.task );
                   options.checkoutdated[ name ] = arg;
-            expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                                .then(( value ) => {
-                                        const index = value.args.indexOf( flag );
-                                        expect( index ).to.be.greaterThan( -1 );
-                                        expect( value.args[ index + 1 ]).to.be( arg );
-                                        done();
-                                 })
-                                .catch(( error ) => { done( error ); })
-                         }).not.to.throwException();
+            const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+            const index   = value.args.indexOf( flag );
+            expect( index ).to.be.greaterThan( -1 );
+            expect( value.args[ index + 1 ]).to.be( arg );
         });
       });
       [ false, undefined, null ].forEach(( arg ) => {
-        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve without '${ flag }' (options.checkoutdated.${ name } = ${ arg })`, function ( done ) {
+        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object without '${ flag }' (options.checkoutdated.${ name } = ${ arg })`, function () {
             const options = chkoutdt.getTaskOptions( env.task );
                   options.checkoutdated[ name ] = arg;
-            expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                                .then(( value ) => {
-                                        expect( value.args.includes( flag )).not.to.be.ok();
-                                        done();
-                                 })
-                                .catch(( error ) => { done( error ); })
-                         }).not.to.throwException();
+            const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+            expect( value.args.includes( flag )).not.to.be.ok();
         });
       });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and resolve without the flags of #30 (defaults)", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and return an object without the flags of #30 (defaults)", function () {
         const flags = [ "--ignore-resolution-dependencies", "--ignore-linked-packages",
                         "--types", "--min-age", "--min-age-patch" ];
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task )
-                            .then(( value ) => {
-                                    flags.forEach(( flag ) => {
-                                      expect( value.args.includes( flag )).not.to.be.ok();
-                                    });
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value = chkoutdt.toArgs( env.grunt, env.task );
+        flags.forEach(( flag ) => {
+          expect( value.args.includes( flag )).not.to.be.ok();
+        });
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and resolve (options.checkoutdated.opts = [ '---option' ])", function ( done ) {
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.opts = [ '---option' ])", function () {
         const arg     = "--option";
         const arr     = [ arg ];
         const options = chkoutdt.getTaskOptions( env.task );
               options.checkoutdated.opts = arr;
-        expect(() => { chkoutdt.toArgs( env.grunt, env.task, options )
-                            .then(( value ) => {
-                                    // console.log( value );
-                                    expect( value ).to.be.an( "object" );
-                                    expect( value.opts.checkoutdated.opts === arr ).to.be.ok();
-                                    expect( value.args.includes( arg )).to.be.ok();
-                                    done();
-                             })
-                            .catch(( error ) => { done( error ); })
-                     }).not.to.throwException();
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value ).to.be.an( "object" );
+        expect( value.opts.checkoutdated.opts === arr ).to.be.ok();
+        expect( value.args.includes( arg )).to.be.ok();
     });
   });
 });

@@ -204,11 +204,15 @@ module.exports.getTaskOptions = function getTaskOptions( task ) {
  *  @param {grunt} grunt
  *  @param {grunt.task} task
  *  @param {Object} [options] optional task options, as returned by `getTaskOptions`
- *  @return {Promise<Object>} resolves with `{ args, opts }`; rejects with
- *          the TypeError of `getTaskOptions` if an option has an invalid value,
- *          or with the error of `getCheckOutdatedPath` if check-outdated is missing
+ *  @return {Object} `{ args, opts }`: the arguments of the command line and
+ *          the task options
+ *  @throws {Error} if `grunt` or `task` is `null` or `undefined`
+ *  @throws {TypeError} the error of `getTaskOptions` if an option has an
+ *          invalid value
+ *  @throws {Error} the error of `getCheckOutdatedPath` if check-outdated is
+ *          missing
  */
-module.exports.toArgs = async function toArgs( grunt, task, options ) {
+module.exports.toArgs = function toArgs( grunt, task, options ) {
   if (( grunt === null ) || ( grunt === undefined )) {
         throw new Error( _STRINGS.ERROR_MSG_MISSING_GRUNT );
   }

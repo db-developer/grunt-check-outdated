@@ -9,14 +9,19 @@
 
 <br><a name="module_grunt-check-outdated/options.toArgs"></a>
 
-### grunt-check-outdated/options.toArgs(grunt, task) ⇒ <code>Promise.&lt;Object&gt;</code> \| <code>Array.&lt;strings&gt;</code> \| <code>Array.&lt;any&gt;</code>
+### grunt-check-outdated/options.toArgs(grunt, task) ⇒ <code>Object</code>
 > Converts task-specific options for the `check_outdated` task into
 >  the arguments of the `check-outdated` command line.
 > 
 >  This is a re-export of function [toArgs](checkoutdated.md#module_grunt-check-outdated/options/checkoutdated.toArgs)
 >  published by module [options/chkoutdated](checkoutdated.md#module_grunt-check-outdated/options/checkoutdated)
 
-**Returns**: <code>Promise.&lt;Object&gt;</code> - obj<code>Array.&lt;strings&gt;</code> - obj.args  an array of arguments<code>Array.&lt;any&gt;</code> - obj.opts  an array of options  
+**Returns**: <code>Object</code> - `{ args, opts }`: the arguments of the command line and
+         the task options  
+**Throws**:
+
+- <code>Error</code> as `toArgs` of module `options/checkoutdated` does
+
 
 | Param | Type |
 | --- | --- |

@@ -29,8 +29,8 @@ const checkoutdated = require( "./checkoutdated" );
  *  @param  {grunt}           grunt
  *  @param  {grunt.task}      task
  *
- *  @return {Promise<Object>} obj
- *  @return {Array<strings>}  obj.args  an array of arguments
- *  @return {Array<any>}      obj.opts  an array of options
+ *  @return {Object} `{ args, opts }`: the arguments of the command line and
+ *          the task options
+ *  @throws {Error} as `toArgs` of module `options/checkoutdated` does
  */
 module.exports.toArgs = checkoutdated.toArgs;
