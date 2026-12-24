@@ -74,6 +74,9 @@ This file records every change that affects users of the package, including chan
 
 ### Fixed
 
+- If check-outdated fails, the task names its exit code
+  (`'check-outdated' failed with exit code 1`), or the signal that ended
+  it, also with `quiet: true`. It only printed `Error` (#153)
 - If `cwd` does not exist or is not a directory, the task says so
   (`cwd: '<path>' does not exist`) instead of `spawn <path>/node.exe ENOENT`.
   If check-outdated cannot be started, e.g. because of a wrong `node.exec`,

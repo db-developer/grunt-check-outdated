@@ -32,5 +32,6 @@
     * [.object([value], path)](api.md/utils.md#module_grunt-check-outdated/utils.object) ⇒ <code>Object</code>
     * [.take(source, prefix, defaults, schema)](api.md/utils.md#module_grunt-check-outdated/utils.take) ⇒ <code>Object</code>
     * [.toSpawnError(error, [cwd])](api.md/utils.md#module_grunt-check-outdated/utils.toSpawnError) ⇒ <code>Error</code>
+    * [.toExitError(error, [child])](api.md/utils.md#module_grunt-check-outdated/utils.toExitError) ⇒ <code>Error</code>
 
 <!-- markdownlint-disable-file -->

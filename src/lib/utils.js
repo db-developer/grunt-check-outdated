@@ -2,7 +2,8 @@
  *  src/lib/utils.js: grunt-check-outdated
  *
  *  Helper functions of the options and tasks modules: the path of a module,
- *  checks of option values and the error of a failed start of a process.
+ *  checks of option values and the errors of a process that failed to start
+ *  or failed.
  *
  *  @module grunt-check-outdated/utils
  *
@@ -174,4 +175,30 @@ module.exports.toSpawnError = function toSpawnError( error, cwd ) {
     return new Error( `cwd: '${ cwd }' is not a directory`, { cause: error });
   }
   return error;
+}
+
+/**
+ *  Returns the error to report if check-outdated was started, but failed.
+ *
+ *  The message of Grunt is only the captured output of stderr, which is empty
+ *  for `stdio: "inherit"` and `"ignore"`. The returned error names
+ *  check-outdated and the exit code or the signal that ended the process,
+ *  followed by that output, and keeps the original error in `cause` (#153).
+ *  check-outdated ends with exit code 1 both for outdated dependencies and
+ *  for its own errors.
+ *
+ *  @function module:grunt-check-outdated/utils.toExitError
+ *  @param   {Error}  error   The error of Grunt
+ *  @param   {Object} [child] The child process that `grunt.util.spawn` returned
+ *  @returns {Error}          A new error; `error` unchanged without `child`
+ *                            (Grunt did not find the command)
+ *  @throws  {TypeError}      If `child` is set and `error` is `null` or
+ *                            `undefined`
+ */
+module.exports.toExitError = function toExitError( error, child ) {
+  if ( ! child ) { return error; }
+  const reason  = child.signalCode ? `was ended by signal ${ child.signalCode }`
+                                   : `failed with exit code ${ child.exitCode }`;
+  const output  = error.message ? `:\n${ error.message }` : "";
+  return new Error( `'check-outdated' ${ reason }${ output }`, { cause: error });
 }

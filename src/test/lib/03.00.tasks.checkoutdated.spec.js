@@ -134,6 +134,33 @@ describe( "03.00.tasks.checkoutdated.spec.js", function () {
                .catch(( error ) => { done( error ); });
       });
     });
+    // a config for the real 'grunt.util.spawn' whose process runs 'script'
+    const scriptconfig = ( script, stdio ) => ({ cmd: process.execPath, args: [ "-e", script ], opts: { stdio }});
+
+    [ "inherit", "ignore" ].forEach(( stdio ) => {
+      it( `should name check-outdated and the exit code if the process fails and 'stdio' is '${ stdio }' (#153)`, function ( done ) {
+          tasks.spawnAsync( env.grunt, scriptconfig( "process.exit( 3 )", stdio ))
+               .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                     ( error ) => {
+                       // console.log( error );
+                       expect( error         ).to.be.an( Error );
+                       expect( error.message ).to.be( "'check-outdated' failed with exit code 3" );
+                       expect( error.cause   ).to.be.an( Error );
+                       done();
+                })
+               .catch(( error ) => { done( error ); });
+      });
+    });
+    it( "should append the captured output of stderr and keep the original error in 'cause' (#153)", function ( done ) {
+        tasks.spawnAsync( env.grunt, scriptconfig( "console.error( 'some reason' ); process.exitCode = 1;", "pipe" ))
+             .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                   ( error ) => {
+                     expect( error.message       ).to.be( "'check-outdated' failed with exit code 1:\nsome reason" );
+                     expect( error.cause.message ).to.be( "some reason" );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
+    });
     it( "should name the 'cwd' if 'grunt.util.spawn' throws the error of the start (#138)", function ( done ) {
         const thrown = Object.assign( new Error( "spawn ENOTDIR" ), { code: "ENOTDIR", syscall: "spawn" });
         const grunt  = { util: { spawn: () => { throw thrown; }}};

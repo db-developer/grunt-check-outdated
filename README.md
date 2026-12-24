@@ -89,6 +89,12 @@ of package.json. To turn this off, set
 Options hidden by a comment show default values. The valid values of
 every option are listed in [option values](#option-values).
 
+If check-outdated fails, the task fails and names its exit code, also with
+`quiet: true`, e.g. `'check-outdated' failed with exit code 1`, or the
+signal that ended it. check-outdated ends with exit code 1 both if it finds
+outdated dependencies and if it fails itself, e.g. on an invalid argument;
+only its output tells which.
+
 ```javascript
 // file check_outdated.js
 module.exports = function ( grunt, options ) {

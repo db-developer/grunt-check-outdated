@@ -27,7 +27,8 @@
 **Returns**: <code>Promise.&lt;Object&gt;</code> - Resolves with the spawn result object provided by Grunt,
          or rejects with an Error if the process cannot be started or fails.
          The message names `config.opts.cwd` if it does not exist or is not
-         a directory (#138).  
+         a directory (#138), and check-outdated with its exit code or signal
+         if it fails (#153).  
 
 | Param | Type | Description |
 | --- | --- | --- |

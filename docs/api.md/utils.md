@@ -5,7 +5,8 @@
 > src/lib/utils.js: grunt-check-outdated
 > 
 >  Helper functions of the options and tasks modules: the path of a module,
->  checks of option values and the error of a failed start of a process.
+>  checks of option values and the errors of a process that failed to start
+>  or failed.
 
 
 * [grunt-check-outdated/utils](#module_grunt-check-outdated/utils)
@@ -17,6 +18,7 @@
     * [.object([value], path)](#module_grunt-check-outdated/utils.object) ⇒ <code>Object</code>
     * [.take(source, prefix, defaults, schema)](#module_grunt-check-outdated/utils.take) ⇒ <code>Object</code>
     * [.toSpawnError(error, [cwd])](#module_grunt-check-outdated/utils.toSpawnError) ⇒ <code>Error</code>
+    * [.toExitError(error, [child])](#module_grunt-check-outdated/utils.toExitError) ⇒ <code>Error</code>
 
 
 <br><a name="module_grunt-check-outdated/utils.KINDS"></a>
@@ -155,6 +157,32 @@
 | --- | --- | --- |
 | error | <code>Error</code> | The error of the start |
 | [cwd] | <code>string</code> | The working directory of the process |
+
+
+<br><a name="module_grunt-check-outdated/utils.toExitError"></a>
+
+### grunt-check-outdated/utils.toExitError(error, [child]) ⇒ <code>Error</code>
+> Returns the error to report if check-outdated was started, but failed.
+> 
+>  The message of Grunt is only the captured output of stderr, which is empty
+>  for `stdio: "inherit"` and `"ignore"`. The returned error names
+>  check-outdated and the exit code or the signal that ended the process,
+>  followed by that output, and keeps the original error in `cause` (#153).
+>  check-outdated ends with exit code 1 both for outdated dependencies and
+>  for its own errors.
+
+**Returns**: <code>Error</code> - A new error; `error` unchanged without `child`
+                           (Grunt did not find the command)  
+**Throws**:
+
+- <code>TypeError</code> If `child` is set and `error` is `null` or
+                           `undefined`
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| error | <code>Error</code> | The error of Grunt |
+| [child] | <code>Object</code> | The child process that `grunt.util.spawn` returned |
 
 
 <!-- markdownlint-disable-file -->
