@@ -63,6 +63,9 @@ This file records every change that affects users of the package, including chan
 - `lib/tasks/checkoutdated.js` loads the options module through its
   interface `options/index.js`, which is now part of the bundle. The
   behavior of the task does not change (#189)
+- The internal function `toArgs` is synchronous: it does no asynchronous
+  work, returns its result directly and throws errors instead of returning
+  a rejected Promise (#159)
 
 ### Fixed
 

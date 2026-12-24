@@ -14,7 +14,7 @@
     * [.getChkOutdatedIgnoreOptions()](#module_grunt-check-outdated/options/checkoutdated.getChkOutdatedIgnoreOptions) ⇒ <code>object</code>
     * [.getOptions()](#module_grunt-check-outdated/options/checkoutdated.getOptions) ⇒ <code>Object</code>
     * [.getTaskOptions(task)](#module_grunt-check-outdated/options/checkoutdated.getTaskOptions) ⇒ <code>Object</code>
-    * [.toArgs(grunt, task, [options])](#module_grunt-check-outdated/options/checkoutdated.toArgs) ⇒ <code>Promise.&lt;Object&gt;</code>
+    * [.toArgs(grunt, task, [options])](#module_grunt-check-outdated/options/checkoutdated.toArgs) ⇒ <code>Object</code>
 
 
 <br><a name="module_grunt-check-outdated/options/checkoutdated.getCheckOutdatedPath"></a>
@@ -92,7 +92,7 @@
 
 <br><a name="module_grunt-check-outdated/options/checkoutdated.toArgs"></a>
 
-### grunt-check-outdated/options/checkoutdated.toArgs(grunt, task, [options]) ⇒ <code>Promise.&lt;Object&gt;</code>
+### grunt-check-outdated/options/checkoutdated.toArgs(grunt, task, [options]) ⇒ <code>Object</code>
 > Converts grunt task specific options for 'check_outdated' to an array
 >  of arguments for the check-outdated CLI.
 > 
@@ -107,9 +107,16 @@
 >  - Responsibility of `toArgs` is only to consistently transform the merged task options
 >    into CLI arguments for the spawn call.
 
-**Returns**: <code>Promise.&lt;Object&gt;</code> - resolves with `{ args, opts }`; rejects with
-         the TypeError of `getTaskOptions` if an option has an invalid value,
-         or with the error of `getCheckOutdatedPath` if check-outdated is missing  
+**Returns**: <code>Object</code> - `{ args, opts }`: the arguments of the command line and
+         the task options  
+**Throws**:
+
+- <code>Error</code> if `grunt` or `task` is `null` or `undefined`
+- <code>TypeError</code> the error of `getTaskOptions` if an option has an
+         invalid value
+- <code>Error</code> the error of `getCheckOutdatedPath` if check-outdated is
+         missing
+
 
 | Param | Type | Description |
 | --- | --- | --- |

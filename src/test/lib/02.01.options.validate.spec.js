@@ -188,7 +188,7 @@ describe( "02.01.options.validate.spec.js", function () {
         const value = optionsOf({ unknown: 1 });
         expect( value ).not.to.have.property( "unknown" );
     });
-    it( "neither the input nor the defaults are changed", function ( done ) {
+    it( "neither the input nor the defaults are changed", function () {
         const input = () => ({
           cwd: process.cwd(), dryrun: true, quiet: false,
           node: { exec: "/some/where/node", options: [ "--inspect" ]},
@@ -201,40 +201,28 @@ describe( "02.01.options.validate.spec.js", function () {
         });
         const taskopts = input();
         const task     = { options: () => taskopts };
-        chkoutdt.toArgs( env.grunt, task )
-                .then(( value ) => {
-                        value.opts.checkoutdated.columns.push( "latest" );
-                        value.opts.node.options.push( "--trace-warnings" );
-                        expect( taskopts ).to.eql( input());
-                        expect( chkoutdt.getChkOutdatedOptions().columns ).to.eql( DEFAULT_COLUMNS );
-                        done();
-                 })
-                .catch(( error ) => { done( error ); });
+        const value    = chkoutdt.toArgs( env.grunt, task );
+        value.opts.checkoutdated.columns.push( "latest" );
+        value.opts.node.options.push( "--trace-warnings" );
+        expect( taskopts ).to.eql( input());
+        expect( chkoutdt.getChkOutdatedOptions().columns ).to.eql( DEFAULT_COLUMNS );
     });
   });
 
   describe( "Function 'toArgs' with invalid task options", function () {
-    it( "rejects with the TypeError before it builds any argument ('checkoutdated.columns' = [ ])", function ( done ) {
+    it( "throws the TypeError before it builds any argument ('checkoutdated.columns' = [ ])", function () {
         const task = { options: () => ({ checkoutdated: { columns: [ ]}}) };
-        chkoutdt.toArgs( env.grunt, task )
-                .then(( value ) => { done( new Error( "Should be rejected!" )); },
-                      ( error ) => {
-                        expect( error ).to.be.a( TypeError );
-                        expect( error.message ).to.be( message( "checkoutdated.columns", KINDS.columns.expected, [ ]));
-                        done();
-                 })
-                .catch(( error ) => { done( error ); });
+        expect(() => { chkoutdt.toArgs( env.grunt, task ); }).to.throwException(( error ) => {
+          expect( error ).to.be.a( TypeError );
+          expect( error.message ).to.be( message( "checkoutdated.columns", KINDS.columns.expected, [ ]));
+        });
     });
-    it( "rejects 'dryrun' = \"false\" instead of starting a dry run", function ( done ) {
+    it( "throws for 'dryrun' = \"false\" instead of starting a dry run", function () {
         const task = { options: () => ({ dryrun: "false" }) };
-        chkoutdt.toArgs( env.grunt, task )
-                .then(( value ) => { done( new Error( "Should be rejected!" )); },
-                      ( error ) => {
-                        expect( error ).to.be.a( TypeError );
-                        expect( error.message ).to.be( message( "dryrun", KINDS.boolean.expected, "false" ));
-                        done();
-                 })
-                .catch(( error ) => { done( error ); });
+        expect(() => { chkoutdt.toArgs( env.grunt, task ); }).to.throwException(( error ) => {
+          expect( error ).to.be.a( TypeError );
+          expect( error.message ).to.be( message( "dryrun", KINDS.boolean.expected, "false" ));
+        });
     });
   });
 });

@@ -200,75 +200,68 @@ describe( "03.00.tasks.checkoutdated.spec.js", function () {
                      }).not.to.throwException();
     });
     it( "should be callable without parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} but get rejected (missing options.cwd)", function ( done ) {
-        const promise = checkoutdated.toArgs( env.grunt, env.task );
+        const obj     = checkoutdated.toArgs( env.grunt, env.task );
         const errmsg  = "execute: Missing property 'options.cwd'.";
-        expect(() => { promise.then(( obj ) => {
-                         delete obj.opts.cwd;
-                         return tasks.execute( env.grunt, env.task, obj )
+        delete obj.opts.cwd;
+        expect(() => { tasks.execute( env.grunt, env.task, obj )
                             .then(( value ) => { done( new Error( "Should be rejected!" )); },
                                   ( error ) => {
                                     // console.log( error );
                                     expect( error ).to.be.an( Error );
                                     expect( error.message === errmsg ).to.be.ok();
                                     done();
-                             });
-                       }).catch(( error ) => { done( error ); });
+                             })
+                            .catch(( error ) => { done( error ); });
                      }).not.to.throwException();
     });
     it( "should be callable without parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} but get rejected (missing options.node.exec)", function ( done ) {
-        const promise = checkoutdated.toArgs( env.grunt, env.task );
+        const obj     = checkoutdated.toArgs( env.grunt, env.task );
         const errmsg  = "execute: Missing property 'options.node.exec'.";
-        expect(() => { promise.then(( obj ) => {
-                         delete obj.opts.node.exec;
-                         return tasks.execute( env.grunt, env.task, obj )
+        delete obj.opts.node.exec;
+        expect(() => { tasks.execute( env.grunt, env.task, obj )
                             .then(( value ) => { done( new Error( "Should be rejected!" )); },
                                   ( error ) => {
                                     // console.log( error );
                                     expect( error ).to.be.an( Error );
                                     expect( error.message === errmsg ).to.be.ok();
                                     done();
-                             });
-                       }).catch(( error ) => { done( error ); });
+                             })
+                            .catch(( error ) => { done( error ); });
                      }).not.to.throwException();
     });
     it( "should be callable without parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve (options.quiet === true, dryrun)", function ( done ) {
-        const promise = checkoutdated.toArgs( env.grunt, env.task );
-        expect(() => { promise.then(( obj ) => {
-                        obj.opts.quiet  = true;
-                        obj.opts.dryrun = true;
-                        return tasks.execute( env.grunt, env.task, obj )
-                                    .then(( value ) => {
-                                            // console.log( value );
-                                            done();
-                                     });
-                       }).catch(( error ) => { done( error ); });
+        const obj = checkoutdated.toArgs( env.grunt, env.task );
+        obj.opts.quiet  = true;
+        obj.opts.dryrun = true;
+        expect(() => { tasks.execute( env.grunt, env.task, obj )
+                            .then(( value ) => {
+                                    // console.log( value );
+                                    done();
+                             })
+                            .catch(( error ) => { done( error ); });
                      }).not.to.throwException();
     });
     it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} and resolve with the spawn result (options.quiet === true)", function ( done ) {
-        checkoutdated.toArgs( env.grunt, env.task )
-                     .then(( obj ) => {
-                             obj.opts.quiet = true;
-                             return tasks.execute( fakeGrunt( null, spawnResult ), env.task, obj )
-                                         .then(( value ) => {
-                                                 expect( value        ).to.be( obj );
-                                                 expect( value.result ).to.be( spawnResult );
-                                                 done();
-                                          });
-                      })
-                     .catch(( error ) => { done( error ); });
+        const obj = checkoutdated.toArgs( env.grunt, env.task );
+        obj.opts.quiet = true;
+        tasks.execute( fakeGrunt( null, spawnResult ), env.task, obj )
+             .then(( value ) => {
+                     expect( value        ).to.be( obj );
+                     expect( value.result ).to.be( spawnResult );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
     });
     it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and 'obj' {object} but get rejected if spawning fails", function ( done ) {
-        checkoutdated.toArgs( env.grunt, env.task )
-                     .then(( obj ) => {
-                             return tasks.execute( fakeGrunt( spawnError ), env.task, obj )
-                                         .then(( value ) => { done( new Error( "Should be rejected!" )); },
-                                               ( error ) => {
-                                                 expect( error      ).to.be( spawnError );
-                                                 expect( obj.result ).to.be( undefined  );
-                                                 done();
-                                          });
-                      })
-                     .catch(( error ) => { done( error ); });
+        const obj = checkoutdated.toArgs( env.grunt, env.task );
+        tasks.execute( fakeGrunt( spawnError ), env.task, obj )
+             .then(( value ) => { done( new Error( "Should be rejected!" )); },
+                   ( error ) => {
+                     expect( error      ).to.be( spawnError );
+                     expect( obj.result ).to.be( undefined  );
+                     done();
+              })
+             .catch(( error ) => { done( error ); });
     });
   });
   describe( "Testing function 'execute' with and without 'dryrun' (#111)", function () {
