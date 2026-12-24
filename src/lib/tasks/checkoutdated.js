@@ -17,7 +17,7 @@
 "use strict";
 
 const constants = require( "../constants" );
-const options   = require( "../options/checkoutdated" );
+const options   = require( "../options" );
 const utils     = require( "../utils" );
 
 /**

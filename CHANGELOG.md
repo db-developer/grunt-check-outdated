@@ -60,6 +60,9 @@ This file records every change that affects users of the package, including chan
 - `lib/index.js` is no longer minified and no longer contains an inline
   source map: the code in `node_modules` is readable, with its doc comments,
   and the file is smaller (#157)
+- `lib/tasks/checkoutdated.js` loads the options module through its
+  interface `options/index.js`, which is now part of the bundle. The
+  behavior of the task does not change (#189)
 
 ### Fixed
 
