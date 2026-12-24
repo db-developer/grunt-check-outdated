@@ -80,6 +80,11 @@ This file records every change that affects users of the package, including chan
   `Invalid value for option '<option>'` instead of
   `Invalid option '<option>'`: the option is valid, its value is not (#155)
 
+### Removed
+
+- Removed the field `engineStrict` from `package.json`; npm has ignored it
+  since npm 3. `engines.node` stays at `>=24` (#139)
+
 ### Fixed
 
 - If check-outdated fails, the task names its exit code
