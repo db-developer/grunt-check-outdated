@@ -24,15 +24,15 @@ describe( "01.04.utils.invalid.spec.js - Testing function 'invalid' of module 'l
   [ null, undefined ].forEach(( unset ) => {
     it( `should name 'path' as ${ unset } if it is ${ unset }`, function () {
         expect( utils.invalid( unset, "true or false", 1 ).message )
-              .to.be( `Invalid option '${ unset }': expected true or false, got 1` );
+              .to.be( `Invalid value for option '${ unset }': expected true or false, got 1` );
     });
     it( `should name 'expected' as ${ unset } if it is ${ unset }`, function () {
         expect( utils.invalid( "dryrun", unset, 1 ).message )
-              .to.be( `Invalid option 'dryrun': expected ${ unset }, got 1` );
+              .to.be( `Invalid value for option 'dryrun': expected ${ unset }, got 1` );
     });
     it( `should name 'value' as ${ unset } if it is ${ unset }`, function () {
         expect( utils.invalid( "dryrun", "true or false", unset ).message )
-              .to.be( `Invalid option 'dryrun': expected true or false, got ${ unset }` );
+              .to.be( `Invalid value for option 'dryrun': expected true or false, got ${ unset }` );
     });
   });
   it( "should return a TypeError, not throw it", function () {
@@ -40,8 +40,8 @@ describe( "01.04.utils.invalid.spec.js - Testing function 'invalid' of module 'l
   });
   it( "should show the value as util.inspect does", function () {
       expect( utils.invalid( "cwd", "a non-empty string", "" ).message )
-            .to.be( "Invalid option 'cwd': expected a non-empty string, got ''" );
+            .to.be( "Invalid value for option 'cwd': expected a non-empty string, got ''" );
       expect( utils.invalid( "checkoutdated.types", "an array of non-empty strings", [ "a", 1 ]).message )
-            .to.be( "Invalid option 'checkoutdated.types': expected an array of non-empty strings, got [ 'a', 1 ]" );
+            .to.be( "Invalid value for option 'checkoutdated.types': expected an array of non-empty strings, got [ 'a', 1 ]" );
   });
 });

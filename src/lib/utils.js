@@ -78,13 +78,13 @@ module.exports.KINDS = {
  *  @param   {string}    expected The valid values, e.g. `true or false`
  *  @param   {*}         value    The invalid value
  *  @returns {TypeError}          The error with the message
- *                                `Invalid option '<path>': expected <expected>, got <value>`;
+ *                                `Invalid value for option '<path>': expected <expected>, got <value>`;
  *                                `value` is shown as `util.inspect` shows it,
  *                                `null` and `undefined` in `path` and
  *                                `expected` as text
  */
 module.exports.invalid = function invalid( path, expected, value ) {
-  return new TypeError( `Invalid option '${ path }': expected ${ expected }, got ${ util.inspect( value )}` );
+  return new TypeError( `Invalid value for option '${ path }': expected ${ expected }, got ${ util.inspect( value )}` );
 }
 
 /**

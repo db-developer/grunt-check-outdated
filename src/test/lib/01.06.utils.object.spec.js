@@ -33,7 +33,7 @@ describe( "01.06.utils.object.spec.js - Testing function 'object' of module 'lib
     });
     it( `should name 'path' as ${ unset } in the error if it is ${ unset }`, function () {
         expect(() => utils.object( 1, unset )).to.throwException(( error ) => {
-          expect( error.message ).to.be( `Invalid option '${ unset }': expected an object, got 1` );
+          expect( error.message ).to.be( `Invalid value for option '${ unset }': expected an object, got 1` );
         });
     });
   });
@@ -47,7 +47,7 @@ describe( "01.06.utils.object.spec.js - Testing function 'object' of module 'lib
     it( `should throw a TypeError for ${ value?.constructor?.name }`, function () {
         expect(() => utils.object( value, "node" )).to.throwException(( error ) => {
           expect( error ).to.be.a( TypeError );
-          expect( error.message ).to.match( /^Invalid option 'node': expected an object, got / );
+          expect( error.message ).to.match( /^Invalid value for option 'node': expected an object, got / );
         });
     });
   });

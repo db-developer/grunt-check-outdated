@@ -152,7 +152,7 @@ module.exports.getOptions = function getOptions() {
  *  @return {Object}  'check_outdated' options for grunt task
  *  @throws {DOMException} `DataCloneError`, if the options hold a function
  *  @throws {TypeError} if an option has an invalid value, with the message
- *          `Invalid option '<path>': expected <valid values>, got <value>`.
+ *          `Invalid value for option '<path>': expected <valid values>, got <value>`.
  */
 module.exports.getTaskOptions = function getTaskOptions( task ) {
   const taskopts  = structuredClone( task.options());                         // #182

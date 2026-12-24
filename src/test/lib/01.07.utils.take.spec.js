@@ -31,7 +31,7 @@ describe( "01.07.utils.take.spec.js - Testing function 'take' of module 'lib/uti
     });
     it( `should put ${ unset } in front of the key in the error if 'prefix' is ${ unset }`, function () {
         expect(() => utils.take({ exec: "" }, unset, { }, schema )).to.throwException(( error ) => {
-          expect( error.message ).to.be( `Invalid option '${ unset }exec': expected a non-empty string, got ''` );
+          expect( error.message ).to.be( `Invalid value for option '${ unset }exec': expected a non-empty string, got ''` );
         });
     });
     it( `should throw a TypeError if 'defaults' is ${ unset } and a value is set`, function () {
@@ -66,7 +66,7 @@ describe( "01.07.utils.take.spec.js - Testing function 'take' of module 'lib/uti
   it( "should throw a TypeError with the path of an invalid option", function () {
       expect(() => utils.take({ options: [ 1 ]}, "node.", { }, schema )).to.throwException(( error ) => {
         expect( error ).to.be.a( TypeError );
-        expect( error.message ).to.be( "Invalid option 'node.options': expected an array of non-empty strings, got [ 1 ]" );
+        expect( error.message ).to.be( "Invalid value for option 'node.options': expected an array of non-empty strings, got [ 1 ]" );
       });
   });
 });

@@ -71,7 +71,7 @@ describe( "02.01.options.validate.spec.js", function () {
    *  @return {string} the message
    */
   function message( path, expected, value ) {
-    return `Invalid option '${ path }': expected ${ expected }, got ${ util.inspect( value )}`;
+    return `Invalid value for option '${ path }': expected ${ expected }, got ${ util.inspect( value )}`;
   }
 
   // a function is no invalid value of a kind: structuredClone rejects it

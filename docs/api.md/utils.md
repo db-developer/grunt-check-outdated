@@ -65,7 +65,7 @@
 > Returns the error for an invalid option value.
 
 **Returns**: <code>TypeError</code> - The error with the message
-                               `Invalid option '<path>': expected <expected>, got <value>`;
+                               `Invalid value for option '<path>': expected <expected>, got <value>`;
                                `value` is shown as `util.inspect` shows it,
                                `null` and `undefined` in `path` and
                                `expected` as text  
