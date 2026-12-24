@@ -17,15 +17,14 @@ sources. It assumes that you are familiar with [git](https://git-scm.com/),
    `package-lock.json`.
 
 Grunt is a devDependency of this project. Run its tasks with
-`npx grunt <task>`. The npm scripts `test`, `coverage`, `build`, `docs` and
-`all` call the Grunt tasks of the same name.
+`npx grunt <task>`. The npm scripts `test`, `build`, `docs` and `all` call
+the Grunt tasks of the same name.
 
 ## Tasks
 
 | Task | Steps | Result |
 | --- | --- | --- |
 | `test` | `call_npm:outdated`, `eslint`, `clean`, `mkdir`, `copy:test`, `nyc_mocha:test_and_coverage` | Fails on an outdated dependency, a lint error, a failing test or a coverage below 100 %; coverage report in `dist/coverage/` |
-| `coverage` | `eslint`, `clean`, `mkdir`, `copy:test`, `nyc_mocha:test_and_coverage` | Lint and tests with coverage, without the check for outdated dependencies |
 | `docs` | `eslint`, `jsdoc2md` | API documentation of `src/lib/` in `docs/api.md/`, with the index `docs/api.index.md` |
 | `build` | `eslint`, `clean:build`, `mkdir`, `copy:build`, `jsonfile`, `rollup_build` | Package root `build/`: bundled entry module, `tasks/`, `AI.md`, `CHANGELOG.md`, `LICENSE`, `README.md` and a `package.json` without `scripts` and `devDependencies` |
 | `dist` | `clean:dist`, `call_npm:pack` | `dist/grunt-check-outdated-<version>.tgz`; run `build` first |
@@ -39,7 +38,9 @@ The code is tested with [mocha](https://mochajs.org/) and
 [nyc](https://istanbul.js.org/) measures the code coverage in the same run.
 The tests are located in `src/test/lib/` and run in the order of their
 file names. They replace `grunt.util.spawn` with a stub, so they never run
-`check-outdated` for real. Run them with `npx grunt test`.
+`check-outdated` for real. Run them with `npx grunt test`. The coverage
+thresholds are 100 % for lines, statements, functions and branches. The
+report is written to `dist/coverage/`.
 
 The tests run in a fixed order, from the most basic checks to the
 behavior: preconditions, loading of the modules, their exports, parameter
@@ -112,18 +113,34 @@ above; the files are not renamed:
 - `90.01`: the packed plugin, in `src/test/package/`; it runs only with
   `npx grunt test_package`.
 
-## Code coverage
-
-`npx grunt coverage` runs the tests with code coverage, without the check
-for outdated dependencies. The thresholds are 100 % for lines, statements,
-functions and branches. The report is written to `dist/coverage/`.
-
 ## API documentation
 
 `npx grunt docs` generates the API documentation from the JSDoc comments
 in `src/lib/` with [jsdoc2md](https://www.npmjs.com/package/grunt-jsdoc2md)
 into `docs/api.md/`, with the index `docs/api.index.md`. Run it after
 changing JSDoc comments and commit `docs/` together with the code.
+
+## One test run with lint and coverage
+
+`npx grunt test` is the only test run. It lints the sources, runs the
+tests and measures their coverage in one run. There is no task that runs
+the tests without lint or without coverage.
+
+### Why
+
+A test run shows whether a change is done. A change is not done while the
+code has lint errors, while a part of it is not covered by a test, or
+while a dependency is outdated (see
+[Tests fail on outdated dependencies](#tests-fail-on-outdated-dependencies)).
+A run that leaves out one of these checks can pass where `npx grunt test`
+fails, and a separate coverage run would only execute the same tests a
+second time.
+
+### Consequences
+
+- An outdated dependency is updated first, not bypassed with a shorter run.
+- `npx grunt eslint` lints the sources on its own, as a quick check while
+  you work. It does not replace `npx grunt test`.
 
 ## Tests fail on outdated dependencies
 
@@ -164,8 +181,8 @@ passed. To update by hand, for example before the next weekly run:
 3. Update every listed package with `npm install <package>@latest --save-dev`.
    This changes `package.json` and `package-lock.json`. Read the changelog
    of a package before you update it to a new major version.
-4. Run `npx grunt test`, `npx grunt coverage` and `npx grunt build`, and fix
-   what the new versions break.
+4. Run `npx grunt test` and `npx grunt build`, and fix what the new
+   versions break.
 5. Commit `package.json` and `package-lock.json` together and merge the pull
    request. Updates of devDependencies are not recorded in `CHANGELOG.md`;
    updates of runtime dependencies are.
@@ -301,4 +318,4 @@ Please file an issue on
 
 [\[TOP\]](#grunt-tasks) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-23 22:35" } -->
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-24 17:28" } -->
