@@ -489,8 +489,9 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
         expect( value.args.includes( "--depth" )).to.be.ok();
         expect( value.args.includes( arg )).to.be.ok();
     });
-    // #26: every value except false, undefined and null is passed on unchanged;
-    //      check-outdated validates it.
+    // #26: called directly with options that do not come from getTaskOptions,
+    //      toArgs passes every value except false, undefined and null on
+    //      unchanged; getTaskOptions rejects -1 (#98).
     [ 0, -1 ].forEach(( arg ) => {
       it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.depth = ${ arg })`, function () {
           const options = chkoutdt.getTaskOptions( env.task );

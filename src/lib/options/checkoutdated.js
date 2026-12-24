@@ -334,8 +334,10 @@ module.exports.toArgs = function toArgs( grunt, task, options ) {
 
   /*
     *  check-outdated:  depth
-    *                   Every value except false, undefined and null is passed
-    *                   on unchanged (0 included); check-outdated validates it.
+    *                   getTaskOptions validates it: false or a non-negative
+    *                   integer (#98). Called directly with other options,
+    *                   toArgs passes every value except false, undefined and
+    *                   null on unchanged (0 included).
     */
   if (( options.checkoutdated.depth !== false     ) &&
       ( options.checkoutdated.depth !== undefined ) &&
@@ -354,8 +356,10 @@ module.exports.toArgs = function toArgs( grunt, task, options ) {
 
   /*
     *  check-outdated:  minage, minagepatch
-    *                   Every value except false, undefined and null is passed
-    *                   on unchanged (0 included); check-outdated validates it.
+    *                   getTaskOptions validates them: false or a non-negative
+    *                   integer (#98). Called directly with other options,
+    *                   toArgs passes every value except false, undefined and
+    *                   null on unchanged (0 included).
     */
   [[ options.checkoutdated.minage,      _STRINGS.OPTIONS_MIN_AGE       ],
    [ options.checkoutdated.minagepatch, _STRINGS.OPTIONS_MIN_AGE_PATCH ]].forEach(([ value, flag ]) => {
