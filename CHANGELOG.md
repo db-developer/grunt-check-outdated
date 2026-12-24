@@ -79,6 +79,9 @@ This file records every change that affects users of the package, including chan
 - The message for an invalid option value starts with
   `Invalid value for option '<option>'` instead of
   `Invalid option '<option>'`: the option is valid, its value is not (#155)
+- `homepage` in `package.json` is
+  `https://www.slashlib.org/grunt-check-outdated`, as in all db-developer
+  Grunt plugins (#140)
 
 ### Removed
 

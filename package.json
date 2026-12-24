@@ -34,7 +34,7 @@
   "bugs": {
     "url": "https://github.com/db-developer/grunt-check-outdated/issues"
   },
-  "homepage": "https://www.slashlib.org/?page_id=429",
+  "homepage": "https://www.slashlib.org/grunt-check-outdated",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@rollup/plugin-commonjs": "^29.1.2",
