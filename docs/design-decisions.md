@@ -52,6 +52,22 @@ the next release is chosen from its entries.
 **Consequences:** Reviewers always see `[Unreleased]` with placeholders
 only; this is intended.
 
+### No pull request template
+
+**Context:** GitHub offers a pull request template
+(`.github/pull_request_template.md`) that asks every pull request for the
+same checkpoints, e.g. the SemVer level, a CHANGELOG entry and updated
+documentation.
+
+**Decision:** The projects have no pull request template (see
+[One developer, many projects](#one-developer-many-projects)).
+
+**Reason:** One developer opens, reviews and merges every pull request;
+the checks are part of that work and need no form.
+
+**Consequences:** A pull request from someone else gets these checks in
+the review.
+
 ### Grunt packages: the build bundles the entry module
 
 **Context:** A Grunt plugin could be published from its sources as they
@@ -128,6 +144,20 @@ is changed later.
 
 **Consequences:** The assertions overlap on purpose. They are not merged
 into the type check.
+
+### Grunt packages: asynchronous tests use explicit Promise chains
+
+**Decision:** Tests of asynchronous functions use Promise chains with
+mocha's `done` callback, not `async`/`await`, in all projects (see
+[One developer, many projects](#one-developer-many-projects)).
+
+**Reason:** The maintainer reads them more easily: each outcome has a
+visible branch, and an expected rejection fails on the success branch
+with `Should be rejected!` instead of passing by accident.
+
+**Consequences:** Every chain ends with
+`.catch(( error ) => { done( error ); })`, otherwise a failed assertion
+shows up as a timeout. Hooks may use `async`.
 
 ### Grunt packages: no helper where the natural flow decides
 
@@ -244,4 +274,4 @@ Please file an issue in the repository of this project.
 
 [\[TOP\]](#design-decisions) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-17 21:44 -->
+<!-- template version: 2026-12-23 22:20 -->
