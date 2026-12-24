@@ -82,6 +82,9 @@ This file records every change that affects users of the package, including chan
 - `homepage` in `package.json` is
   `https://www.slashlib.org/grunt-check-outdated`, as in all db-developer
   Grunt plugins (#140)
+- The README, section "Versioning", states that a breaking change is
+  announced as deprecated in a minor release before the major release that
+  makes it, and that its issue carries the label `breaking` (#172)
 
 ### Removed
 
