@@ -20,8 +20,8 @@
     * [.registerMultiTask(grunt)](api.md/tasks/index.md#module_grunt-check-outdated/tasks.registerMultiTask)
 * [grunt-check-outdated/tasks/checkoutdated](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated)
     * [.spawnAsync(grunt, config)](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.spawnAsync) ⇒ <code>Promise.&lt;Object&gt;</code>
-    * [.execute(grunt, task, obj)](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.execute)
-    * [.runTask()](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.runTask) ⇒ <code>Promise</code>
+    * [.execute(grunt, task, obj)](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.execute) ⇒ <code>Promise.&lt;Object&gt;</code>
+    * [.runTask(grunt, task)](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.runTask) ⇒ <code>Promise.&lt;Object&gt;</code>
     * [.createTaskFunction(grunt, [run])](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.createTaskFunction) ⇒ <code>function</code>
     * [.registerMultiTask(grunt)](api.md/tasks/checkoutdated.md#module_grunt-check-outdated/tasks/checkoutdated.registerMultiTask)
 * [grunt-check-outdated/utils](api.md/utils.md#module_grunt-check-outdated/utils)
