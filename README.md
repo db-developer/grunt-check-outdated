@@ -105,7 +105,7 @@ module.exports = function ( grunt, options ) {
       options: {
         // cwd:           process.cwd(),        // set a working directory - defaults to process.cwd()
         // dryrun:        false,                // dry run - do nothing just print out the cmd line
-        // quiet          false,                // ... shut up! (no good idea if task fails)
+        // quiet:         false,                // ... shut up! (no good idea if task fails)
         /* node: {                              // node options
           exec:           {string},             // set your node executable - defaults to: process.execPath
           options:        {Array<string>}       // array of node options
