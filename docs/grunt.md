@@ -123,7 +123,7 @@ outdated: {
 ## The build bundles the entry module with Rollup
 
 `npx grunt build` bundles the entry module `src/lib/index.js` with Rollup
-into `build/lib/index.js` (CommonJS, minified, inline source map). The
+into `build/lib/index.js` (CommonJS). The
 other files of the package are copied unchanged.
 
 ### Why
@@ -136,8 +136,7 @@ process:
 3. `copy` copies the files of the package into `build/`.
 4. A `package.json` without `scripts` and `devDependencies` is written
    into `build/`.
-5. Rollup bundles the entry module `lib/index.js` (CommonJS, minified,
-   inline source map).
+5. Rollup bundles the entry module `lib/index.js` (CommonJS).
 6. `dist` packs `build/` with `npm pack`.
 
 The process is kept simple and general; a package deviates from it only
@@ -156,9 +155,9 @@ npm lists the packages:
 
 ### Consequences
 
-- The published entry module is minified. Read the documented source in
-  `src/lib/index.js` of the repository; the inline source map maps the
-  bundle back to it.
+- The published entry module is one file that holds all modules of
+  `src/lib/`, readable and with their doc comments. The module structure
+  is found in `src/lib/` of the repository.
 - Rollup and its plugins are devDependencies, and `call_npm:outdated`
   checks them like every other tool.
 
