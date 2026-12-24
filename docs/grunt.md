@@ -25,7 +25,7 @@ Grunt is a devDependency of this project. Run its tasks with
 | Task | Steps | Result |
 | --- | --- | --- |
 | `test` | `call_npm:outdated`, `eslint`, `clean`, `mkdir`, `copy:test`, `nyc_mocha` | Fails on an outdated dependency, a lint error, a failing test or a coverage below 100 %; coverage report in `dist/coverage/` |
-| `coverage` | `eslint`, `clean`, `mkdir`, `nyc_mocha` | Lint and tests with coverage, without the check for outdated dependencies |
+| `coverage` | `eslint`, `clean`, `mkdir`, `copy:test`, `nyc_mocha` | Lint and tests with coverage, without the check for outdated dependencies |
 | `docs` | `eslint`, `jsdoc2md` | API documentation of `src/lib/` in `docs/api.md/`, with the index `docs/api.index.md` |
 | `build` | `eslint`, `clean:build`, `mkdir`, `copy:build`, `jsonfile`, `rollup_build` | Package root `build/`: bundled entry module, `tasks/`, `AI.md`, `CHANGELOG.md`, `LICENSE`, `README.md` and a `package.json` without `scripts` and `devDependencies` |
 | `dist` | `clean:dist`, `call_npm:pack` | `dist/grunt-check-outdated-<version>.tgz`; run `build` first |
