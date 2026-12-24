@@ -45,9 +45,8 @@ module.exports = function( grunt ) {
   grunt.registerTask( strings.BUILDRO, [ strings.CALL_ROLLUP ]);
 
   // run coverage: like test, without the check for outdated dependencies
-  // and without copying test templates
   grunt.registerTask( strings.COVERAGE, [ strings.ESLINT, strings.CLEAN, strings.MKDIR,
-                                          strings.NYCMOCHA ]);
+                                          `${ strings.COPY }:test`, strings.NYCMOCHA ]);
 
   // run default
   grunt.registerTask( strings.DEFAULT, [ strings.ALL ]);

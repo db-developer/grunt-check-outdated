@@ -57,9 +57,9 @@ Node.js 24 or later is required.
 - Why `call_npm:outdated` runs instead of `check_outdated`, and how to
   resolve or exclude an outdated dependency: `docs/grunt.md`, sections
   "Tests fail on outdated dependencies" and "Deviations".
-- `npx grunt coverage`: the same chain without `call_npm:outdated` and
-  `copy:test`; ESLint runs. The thresholds apply per file. It shows whether
-  a change itself is sound while a dependency is outdated.
+- `npx grunt coverage`: the same chain without `call_npm:outdated`; ESLint
+  runs. The thresholds apply per file. It shows whether a change itself is
+  sound while a dependency is outdated.
 - `npx grunt build`: ESLint, cleans `build/`, copies, writes
   `build/package.json`, Rollup.
 - `npx grunt docs`: ESLint, then jsdoc2md from `src/lib/` to `docs/api.md/`
