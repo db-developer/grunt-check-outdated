@@ -2,7 +2,7 @@
  *  src/test/lib/00.02.config.rollup.spec.js: grunt-check-outdated
  *
  *  Tests of the build configuration: the task 'call_rollup' and the Rollup
- *  configuration file it loads (#66).
+ *  configuration file it loads (#66, #157).
  *
  *//*
  *  © 2021 - 2026, db-developer.
@@ -69,18 +69,25 @@ describe( "00.02.config.rollup.spec.js", function () {
         expect( bundle.input ).to.be( "src/lib/index.js" );
         expect( bundle.external ).to.eql([ "fs", "path" ]);
     });
-    it( "should use the plugins commonjs and terser", function () {
+    it( "should use the plugin commonjs only, without minifying (#157)", function () {
         // loadConfigFile adds the plugin "stdin" of Rollup's command line itself
         const names = loaded.options[ 0 ].plugins.map(( plugin ) => plugin.name )
                                                  .filter(( name ) => name !== "stdin" );
-        expect( names ).to.eql([ "commonjs", "terser" ]);
+        expect( names ).to.eql([ "commonjs" ]);
     });
-    it( "should write build/lib/index.js as CommonJS with an inline source map", function () {
+    it( "should write build/lib/index.js as CommonJS without a source map (#157)", function () {
         const output = loaded.options[ 0 ].output;
         expect( output ).to.have.length( 1 );
         expect( output[ 0 ].file      ).to.be( "build/lib/index.js" );
-        expect( output[ 0 ].format    ).to.be( "cjs"    );
-        expect( output[ 0 ].sourcemap ).to.be( "inline" );
+        expect( output[ 0 ].format    ).to.be( "cjs" );
+        expect( output[ 0 ].sourcemap ).to.be( undefined );
+    });
+  });
+
+  describe( "Testing the devDependencies of the build (#157).", function () {
+    it( "should not list @rollup/plugin-terser", function () {
+        const pkg = require( "../../../package.json" );
+        expect( pkg.devDependencies ).to.not.have.key( "@rollup/plugin-terser" );
     });
   });
 });

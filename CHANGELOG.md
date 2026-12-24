@@ -57,6 +57,9 @@ This file records every change that affects users of the package, including chan
   design decision on exported functions requires. A name that starts with
   `_` now marks a module-private function or constant. The behavior of the
   task does not change (#185)
+- `lib/index.js` is no longer minified and no longer contains an inline
+  source map: the code in `node_modules` is readable, with its doc comments,
+  and the file is smaller (#157)
 
 ### Fixed
 
