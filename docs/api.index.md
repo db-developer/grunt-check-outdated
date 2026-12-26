@@ -1,4 +1,5 @@
-# API Index #
+# API Index
+
 ## Modules
 
 * [grunt-check-outdated](api.md/index.md#module_grunt-check-outdated)
