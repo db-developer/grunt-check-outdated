@@ -3,10 +3,11 @@
 [\[BOTTOM\]](#feedback) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
 Where `grunt-check-outdated` is meant to go: the goal of its further
-development, the current state, known limits and collected ideas.
-Nothing here is a promise. There are no dates, and an idea is not a
-decision. Planned work is tracked as issues in the repository; released
-changes are listed in [CHANGELOG.md](../CHANGELOG.md).
+development, the current state, the planned releases, known limits and
+collected ideas. Nothing here is a promise. There are no dates, the
+content of a planned release can change, and an idea is not a decision.
+Work is tracked as issues in the repository; released changes are listed
+in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Goal
 
@@ -25,6 +26,14 @@ check-outdated.
 - `dryrun` only prints the command line.
 - If check-outdated fails, the task names its exit code or the signal that
   ended it.
+
+## Planned releases
+
+The README, section [versioning](../README.md#versioning), defines what a
+major, a minor and a patch release may change. Patch releases are not
+planned: they follow when a bug is fixed.
+
+None yet.
 
 ## Known limits
 
@@ -47,4 +56,4 @@ Please file an issue in the repository of this project.
 
 [\[TOP\]](#roadmap) • [\[AGENTS\]](../AGENTS.md) • [\[AI\]](../AI.md) • [\[API\]](api.index.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
-<!-- template version: 2026-12-16 09:33 -->
+<!-- template version: 2026-12-27 15:24 -->
