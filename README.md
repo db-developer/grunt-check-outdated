@@ -301,21 +301,24 @@ Changes are classified as follows:
 - **Major:** removing or renaming the task or an option; changing a
   documented default; changing the command line flag an option is turned
   into; making the task fail where it succeeded before, or the other way
-  round, except for a shared environment variable (see Minor); raising the
-  minimum Node.js, Grunt or `check-outdated` version (the lower bound of a
-  peer dependency); moving a package from `dependencies` to
-  `peerDependencies`.
+  round, except for a shared environment variable or a bug fix (see
+  Minor); raising the minimum Node.js, Grunt or `check-outdated` version
+  (the lower bound of a peer dependency); moving a package from
+  `dependencies` to `peerDependencies`.
 - **Minor:** new options (for example for a new flag of `check-outdated`),
   additional accepted values for an option; marking an option as
   deprecated without removing it; reading an environment variable that all
   db-developer Grunt plugins share, such as `DRYRUN` (see
-  [dry run](#dry-run)), although an
-  environment that already sets it for another purpose has to change it.
-- **Patch:** bug fixes that restore documented behavior; documentation;
-  internal changes in `src/lib/` and changes to build and tests that leave
-  the public interface unchanged; updates of `devDependencies`. A new
-  version of `check-outdated` needs no release of this plugin, unless the
-  plugin itself has to change.
+  [dry run](#dry-run)), although an environment that already sets it for
+  another purpose has to change it; bug fixes that restore documented
+  behavior but can make a run fail that succeeded by mistake before; the
+  CHANGELOG names them.
+- **Patch:** bug fixes that restore documented behavior, unless they can
+  make a passing run fail (see Minor); documentation; internal changes in
+  `src/lib/` and changes to build and tests that leave the public
+  interface unchanged; updates of `devDependencies`. A new version of
+  `check-outdated` needs no release of this plugin, unless the plugin
+  itself has to change.
 - In doubt, a change is major.
 
 Breaking changes are announced: before a major release removes or changes a
