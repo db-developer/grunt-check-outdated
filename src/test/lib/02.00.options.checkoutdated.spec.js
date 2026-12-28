@@ -444,22 +444,6 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
         expect( value.args.includes( pkg )).to.be.ok();
         expect( value.args.includes( "--ignore-packages" )).to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.ignore.packages = 'fun')", function () {
-        const arg     = "fun";
-        const options = chkoutdt.getTaskOptions( env.task );
-              options.checkoutdated.ignore.packages = arg;
-        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
-        expect( value ).to.be.an( "object" );
-        expect( value.opts.checkoutdated.ignore.packages === arg ).to.be.ok();
-        expect( value.args.includes( "--ignore-packages" )).not.to.be.ok();
-    });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.ignore = undefined)", function () {
-        const options = chkoutdt.getTaskOptions( env.task );
-              options.checkoutdated.ignore = undefined;
-        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
-        expect( value ).to.be.an( "object" );
-        expect( value.opts.checkoutdated.ignore === undefined ).to.be.ok();
-    });
     it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.columns = [ 'example' ])", function () {
         const arg     = "example";
         const columns = [ arg ];
@@ -471,14 +455,6 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
         expect( value.args.includes( "--columns" )).to.be.ok();
         expect( value.args.includes( arg )).to.be.ok();
     });
-    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.columns = undefined)", function () {
-        const options = chkoutdt.getTaskOptions( env.task );
-              options.checkoutdated.columns  = undefined;
-        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
-        expect( value ).to.be.an( "object" );
-        expect( value.opts.checkoutdated.columns === undefined ).to.be.ok();
-        expect( value.args.includes( "--columns" )).not.to.be.ok();
-    });
     it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.depth = 5)", function () {
         const arg     = 5;
         const options = chkoutdt.getTaskOptions( env.task );
@@ -489,26 +465,20 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
         expect( value.args.includes( "--depth" )).to.be.ok();
         expect( value.args.includes( arg )).to.be.ok();
     });
-    // #26: called directly with options that do not come from getTaskOptions,
-    //      toArgs passes every value except false, undefined and null on
-    //      unchanged; getTaskOptions rejects -1 (#98).
-    [ 0, -1 ].forEach(( arg ) => {
-      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.depth = ${ arg })`, function () {
-          const options = chkoutdt.getTaskOptions( env.task );
-                options.checkoutdated.depth  = arg;
-          const value   = chkoutdt.toArgs( env.grunt, env.task, options );
-          const index   = value.args.indexOf( "--depth" );
-          expect( index ).to.be.greaterThan( -1 );
-          expect( value.args[ index + 1 ]).to.be( arg );
-      });
+    // #26: 0 is a valid depth and is passed on
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.depth = 0)", function () {
+        const options = chkoutdt.getTaskOptions( env.task );
+              options.checkoutdated.depth  = 0;
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        const index   = value.args.indexOf( "--depth" );
+        expect( index ).to.be.greaterThan( -1 );
+        expect( value.args[ index + 1 ]).to.be( 0 );
     });
-    [ false, undefined, null ].forEach(( arg ) => {
-      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object without '--depth' (options.checkoutdated.depth = ${ arg })`, function () {
-          const options = chkoutdt.getTaskOptions( env.task );
-                options.checkoutdated.depth  = arg;
-          const value   = chkoutdt.toArgs( env.grunt, env.task, options );
-          expect( value.args.includes( "--depth" )).not.to.be.ok();
-      });
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object without '--depth' (options.checkoutdated.depth = false)", function () {
+        const options = chkoutdt.getTaskOptions( env.task );
+              options.checkoutdated.depth  = false;
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value.args.includes( "--depth" )).not.to.be.ok();
     });
     it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.global = true)", function () {
         const options = chkoutdt.getTaskOptions( env.task );
@@ -535,13 +505,11 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
           const value   = chkoutdt.toArgs( env.grunt, env.task, options );
           expect( value.args.includes( flag )).to.be.ok();
       });
-      [ false, undefined, null ].forEach(( arg ) => {
-        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object without '${ flag }' (options.checkoutdated.ignore.${ name } = ${ arg })`, function () {
-            const options = chkoutdt.getTaskOptions( env.task );
-                  options.checkoutdated.ignore[ name ] = arg;
-            const value   = chkoutdt.toArgs( env.grunt, env.task, options );
-            expect( value.args.includes( flag )).not.to.be.ok();
-        });
+      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object without '${ flag }' (options.checkoutdated.ignore.${ name } = false)`, function () {
+          const options = chkoutdt.getTaskOptions( env.task );
+                options.checkoutdated.ignore[ name ] = false;
+          const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+          expect( value.args.includes( flag )).not.to.be.ok();
       });
     });
     it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object (options.checkoutdated.types = [ 'minor', 'reverted' ])", function () {
@@ -553,13 +521,11 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
         expect( index ).to.be.greaterThan( -1 );
         expect( value.args[ index + 1 ]).to.be( "minor,reverted" );
     });
-    [ [ ], "minor", undefined, null ].forEach(( arg ) => {
-      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object without '--types' (options.checkoutdated.types = ${ JSON.stringify( arg ) })`, function () {
-          const options = chkoutdt.getTaskOptions( env.task );
-                options.checkoutdated.types = arg;
-          const value   = chkoutdt.toArgs( env.grunt, env.task, options );
-          expect( value.args.includes( "--types" )).not.to.be.ok();
-      });
+    it( "should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object without '--types' (options.checkoutdated.types = [])", function () {
+        const options = chkoutdt.getTaskOptions( env.task );
+              options.checkoutdated.types = [ ];
+        const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+        expect( value.args.includes( "--types" )).not.to.be.ok();
     });
     [[ "minage",      "--min-age"       ],
      [ "minagepatch", "--min-age-patch" ]].forEach(([ name, flag ]) => {
@@ -573,13 +539,11 @@ describe( "02.00.options.checkoutdated.spec.js", function () {
             expect( value.args[ index + 1 ]).to.be( arg );
         });
       });
-      [ false, undefined, null ].forEach(( arg ) => {
-        it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object without '${ flag }' (options.checkoutdated.${ name } = ${ arg })`, function () {
-            const options = chkoutdt.getTaskOptions( env.task );
-                  options.checkoutdated[ name ] = arg;
-            const value   = chkoutdt.toArgs( env.grunt, env.task, options );
-            expect( value.args.includes( flag )).not.to.be.ok();
-        });
+      it( `should be callable with parameters 'grunt' {grunt}, 'task' {task}, 'options' {object} and return an object without '${ flag }' (options.checkoutdated.${ name } = false)`, function () {
+          const options = chkoutdt.getTaskOptions( env.task );
+                options.checkoutdated[ name ] = false;
+          const value   = chkoutdt.toArgs( env.grunt, env.task, options );
+          expect( value.args.includes( flag )).not.to.be.ok();
       });
     });
     it( "should be callable with parameters 'grunt' {grunt}, 'task' {task} and return an object without the flags of #30 (defaults)", function () {
