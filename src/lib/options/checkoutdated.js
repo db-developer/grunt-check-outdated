@@ -284,11 +284,8 @@ module.exports.toArgs = function toArgs( grunt, task, options ) {
   /*
     *  node options (if any)
     */
-  if (( options.node.options ) &&
-      ( Array.isArray( options.node.options ))) {
-        options.node.options.forEach(( option ) => {
-          args.push( option );
-        });
+  if ( options.node.options ) {
+        args.push( ...options.node.options );
   }
 
   /*
@@ -302,46 +299,33 @@ module.exports.toArgs = function toArgs( grunt, task, options ) {
   /*
     *  check-outdated:  set flags for ignores
     */
-  if ( options.checkoutdated.ignore ) {
-        if ( options.checkoutdated.ignore.prereleases === true ) {
-            args.push( _STRINGS.OPTIONS_IGNORE_PRE_RELEASES );
-        }
-        if ( options.checkoutdated.ignore.devdependencies === true ) {
-            args.push( _STRINGS.OPTIONS_IGNORE_DEV_DEPENDENCIES );
-        }
-        if ( options.checkoutdated.ignore.resolutiondependencies === true ) {
-            args.push( _STRINGS.OPTIONS_IGNORE_RESOLUTION_DEPS );
-        }
-        if ( options.checkoutdated.ignore.linkedpackages === true ) {
-            args.push( _STRINGS.OPTIONS_IGNORE_LINKED_PACKAGES );
-        }
-        if (( options.checkoutdated.ignore.packages ) &&
-            (( Array.isArray( options.checkoutdated.ignore.packages ) &&
-            ( options.checkoutdated.ignore.packages.length > 0 )))) {
-              const s = options.checkoutdated.ignore.packages.join( "," );
-              args.push( _STRINGS.OPTIONS_IGNORE_PACKAGES, s );
-        }
+  if ( options.checkoutdated.ignore.prereleases ) {
+        args.push( _STRINGS.OPTIONS_IGNORE_PRE_RELEASES );
+  }
+  if ( options.checkoutdated.ignore.devdependencies ) {
+        args.push( _STRINGS.OPTIONS_IGNORE_DEV_DEPENDENCIES );
+  }
+  if ( options.checkoutdated.ignore.resolutiondependencies ) {
+        args.push( _STRINGS.OPTIONS_IGNORE_RESOLUTION_DEPS );
+  }
+  if ( options.checkoutdated.ignore.linkedpackages ) {
+        args.push( _STRINGS.OPTIONS_IGNORE_LINKED_PACKAGES );
+  }
+  if ( options.checkoutdated.ignore.packages.length > 0 ) {
+        args.push( _STRINGS.OPTIONS_IGNORE_PACKAGES, options.checkoutdated.ignore.packages.join( "," ));
   }
 
   /*
     *  check-outdated: columns and position
     */
-  if (( options.checkoutdated.columns ) &&
-      ( Array.isArray( options.checkoutdated.columns ))) {
-        const s = options.checkoutdated.columns.join( "," );
-        args.push( _STRINGS.OPTIONS_COLUMNS, s );
-  }
+  args.push( _STRINGS.OPTIONS_COLUMNS, options.checkoutdated.columns.join( "," ));
 
   /*
     *  check-outdated:  depth
-    *                   getTaskOptions validates it: false or a non-negative
-    *                   integer (#98). Called directly with other options,
-    *                   toArgs passes every value except false, undefined and
-    *                   null on unchanged (0 included).
+    *                   false (no flag) or a non-negative integer; 0 is
+    *                   passed on.
     */
-  if (( options.checkoutdated.depth !== false     ) &&
-      ( options.checkoutdated.depth !== undefined ) &&
-      ( options.checkoutdated.depth !== null      )) {
+  if ( options.checkoutdated.depth !== false ) {
         args.push( _STRINGS.OPTIONS_DEPTH, options.checkoutdated.depth );
   }
 
@@ -349,31 +333,26 @@ module.exports.toArgs = function toArgs( grunt, task, options ) {
     *  check-outdated:  types
     *                   Passed on only as a non-empty array (like ignore.packages).
     */
-  if (( Array.isArray( options.checkoutdated.types )) &&
-      ( options.checkoutdated.types.length > 0 )) {
+  if ( options.checkoutdated.types.length > 0 ) {
         args.push( _STRINGS.OPTIONS_TYPES, options.checkoutdated.types.join( "," ));
   }
 
   /*
     *  check-outdated:  minage, minagepatch
-    *                   getTaskOptions validates them: false or a non-negative
-    *                   integer (#98). Called directly with other options,
-    *                   toArgs passes every value except false, undefined and
-    *                   null on unchanged (0 included).
+    *                   false (no flag) or a non-negative integer; 0 is
+    *                   passed on.
     */
   [[ options.checkoutdated.minage,      _STRINGS.OPTIONS_MIN_AGE       ],
    [ options.checkoutdated.minagepatch, _STRINGS.OPTIONS_MIN_AGE_PATCH ]].forEach(([ value, flag ]) => {
-    if (( value !== false     ) &&
-        ( value !== undefined ) &&
-        ( value !== null      )) {
-          args.push( flag, value );
+    if ( value !== false ) {
+         args.push( flag, value );
     }
   });
 
   /*
     *  check-outdated:  global
     */
-  if ( options.checkoutdated.global === true ) {
+  if ( options.checkoutdated.global ) {
         args.push( _STRINGS.OPTIONS_GLOBAL );
   }
 
@@ -381,7 +360,7 @@ module.exports.toArgs = function toArgs( grunt, task, options ) {
   /*
     *  check-outdated:  preferwanted
     */
-  if ( options.checkoutdated.preferwanted === true ) {
+  if ( options.checkoutdated.preferwanted ) {
         args.push( _STRINGS.OPTIONS_PREFERWANTED );
   }
 
