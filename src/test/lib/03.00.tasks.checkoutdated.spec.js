@@ -555,7 +555,7 @@ describe( "03.00.tasks.checkoutdated.spec.js", function () {
                    })
                   .catch(( error ) => { done( error ); });
     });
-    it( "should log the error and call 'done( false )' if 'run' rejects", function ( done ) {
+    it( "should pass the error to 'done' without logging it if 'run' rejects (#242)", function ( done ) {
         const grunt    = gruntstub();
         const deferred = deferredrun();
         const t        = taskstub();
@@ -563,25 +563,42 @@ describe( "03.00.tasks.checkoutdated.spec.js", function () {
         tasks.createTaskFunction( grunt, deferred.run ).call( t.task );
         deferred.reject( failure );
         t.finished.then(( args ) => {
-                    expect( args         ).to.eql( [ false   ] );
-                    expect( grunt.errors ).to.eql( [ failure ] );
+                    expect( args.length  ).to.be( 1       );
+                    expect( args[ 0 ]    ).to.be( failure );
+                    expect( grunt.errors ).to.eql( [ ] ); // Grunt reports the error
                     done();
                    })
                   .catch(( error ) => { done( error ); });
     });
-    it( "should log the error and call 'done( false )' if 'run' throws", function ( done ) {
+    it( "should pass the error to 'done' without logging it if 'run' throws (#242)", function ( done ) {
         const grunt   = gruntstub();
         const t       = taskstub();
         const failure = new Error( "run failed" );
         tasks.createTaskFunction( grunt, () => { throw failure; }).call( t.task );
         t.finished.then(( args ) => {
-                    expect( args         ).to.eql( [ false   ] );
-                    expect( grunt.errors ).to.eql( [ failure ] );
+                    expect( args.length  ).to.be( 1       );
+                    expect( args[ 0 ]    ).to.be( failure );
+                    expect( grunt.errors ).to.eql( [ ] ); // Grunt reports the error
                     done();
                    })
                   .catch(( error ) => { done( error ); });
     });
-    it( "should log what to do and call 'done( false )' if check-outdated is missing (#110)", function ( done ) {
+    [ undefined, null, false, "run failed" ].forEach(( value ) => {
+      it( `should pass an Error to 'done' if 'run' rejects with ${ JSON.stringify( value )} (#242)`, function ( done ) {
+          const deferred = deferredrun();
+          const t        = taskstub();
+          tasks.createTaskFunction( gruntstub(), deferred.run ).call( t.task );
+          deferred.reject( value );
+          t.finished.then(( args ) => {
+                      expect( args.length       ).to.be( 1 );
+                      expect( args[ 0 ]         ).to.be.an( Error );
+                      expect( args[ 0 ].message ).to.be( String( value ));
+                      done();
+                     })
+                    .catch(( error ) => { done( error ); });
+      });
+    });
+    it( "should pass an error that says what to do to 'done' if check-outdated is missing (#110)", function ( done ) {
         const original = checkoutdated.getCheckOutdatedPath;
         const cause    = Object.assign( new Error( "resolve failed" ), { code: "MODULE_NOT_FOUND" });
         const grunt    = gruntstub();
@@ -595,10 +612,11 @@ describe( "03.00.tasks.checkoutdated.spec.js", function () {
                 })
                .finally(() => { checkoutdated.getCheckOutdatedPath = original; })
                .then(( args ) => {
-                       expect( args ).to.eql( [ false ] );
-                       expect( grunt.errors.length       ).to.be( 1 );
-                       expect( grunt.errors[ 0 ].message ).to.be( "Cannot resolve the peer dependency 'check-outdated' (MODULE_NOT_FOUND). " +
-                                                                  "Please run: \"npm install --save-dev check-outdated\"" );
+                       expect( args.length       ).to.be( 1 );
+                       expect( args[ 0 ].message ).to.be( "Cannot resolve the peer dependency 'check-outdated' (MODULE_NOT_FOUND). " +
+                                                          "Please run: \"npm install --save-dev check-outdated\"" );
+                       expect( args[ 0 ].cause   ).to.be( cause );
+                       expect( grunt.errors      ).to.eql( [ ] ); // Grunt reports the error
                        done();
                 })
                .catch(( error ) => { done( error ); });
@@ -614,7 +632,8 @@ describe( "03.00.tasks.checkoutdated.spec.js", function () {
         expect( t.calls.async ).to.be( 1 );
         // the stubs provide neither grunt API nor task options, so the real 'runTask' fails
         t.finished.then(( args ) => {
-                    expect( args ).to.eql( [ false ] );
+                    expect( args.length ).to.be( 1 );
+                    expect( args[ 0 ]   ).to.be.an( Error );
                     done();
                    })
                   .catch(( error ) => { done( error ); });
