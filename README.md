@@ -95,7 +95,8 @@ If check-outdated fails, the task fails and names its exit code, also with
 `quiet: true`, e.g. `'check-outdated' failed with exit code 1`, or the
 signal that ended it. check-outdated ends with exit code 1 both if it finds
 outdated dependencies and if it fails itself, e.g. on an invalid argument;
-only its output tells which.
+only its output tells which. To see where an error occurred, run the task
+with the Grunt option `--stack`: it prints the stack trace of the error.
 
 ```javascript
 // file check_outdated.js
