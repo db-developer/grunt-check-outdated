@@ -77,7 +77,11 @@ Of course, the task can be integrated into any complex build process.
 
 ## usage ##
 
-The following examples assume that the grunt plugin 'load-grunt-config' is used.
+The following examples assume that the package
+[load-grunt-config-files](https://www.npmjs.com/package/load-grunt-config-files)
+is used. It loads a folder with one configuration file per task, for example
+`grunt/check_outdated.js`. It does not load plugins: load this plugin in your
+`Gruntfile.js`, see [getting started](#getting-started).
 Alternatively, the code can of course be integrated into the 'Gruntfile.js' file.  
 
 For a better understanding of 'checkoutdated' options, pls. visit
