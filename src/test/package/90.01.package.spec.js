@@ -15,7 +15,7 @@
  *  - the README examples: the usage example (target 'always'), the option
  *    quiet from an environment variable (target 'quiet'), 'DRYRUN=true
  *    grunt check_outdated', the option dryrun that wins over DRYRUN (target
- *    'nodryrun') and 'DRYRUN= grunt check_outdated'
+ *    'always' with NODRYRUN=true) and 'DRYRUN= grunt check_outdated'
  *  - the dry run by the option dryrun: it runs the check-outdated of the
  *    empty project with the flags of the options, but only prints the
  *    command line
@@ -25,6 +25,7 @@
  *  Issues:
  *  - #152 ci: test the packed plugin with the current and the lowest peer dependencies (test_package)
  *  - #156 feat: switch on dryrun with the environment variable DRYRUN
+ *  - #272 test: compare the README examples with their tested copies
  *
  *  © 2021 - 2026, db-developer.
  *  Licensed under the MIT license.
@@ -50,7 +51,8 @@ const { name, peerDependencies } = require( "../../../package.json" );
 const PACKAGEDIR  = path.resolve( __dirname, "../tmp/package" );
 
 /**
- *  The files of the empty project: package.json, Gruntfile and run.js.
+ *  The files of the empty project: package.json, Gruntfile, the task
+ *  configuration check_outdated.js and run.js.
  *
  *  @type {string}
  */
@@ -96,13 +98,25 @@ const STAGES = {
 };
 
 /**
- *  Runs a target of the task check_outdated in an empty project.
+ *  Counts how often a text occurs in an output.
  *
- *  The environment variables DRYRUN and QUIET of the test run are not passed
- *  on; the caller sets them with 'vars'.
+ *  @param  {string} output the output
+ *  @param  {string} text   the text to count
+ *  @returns {number} the number of occurrences
+ */
+function count( output, text ) {
+  return output.split( text ).length - 1;
+}
+
+/**
+ *  Runs a target of the task check_outdated, or all targets, in an empty
+ *  project.
+ *
+ *  The environment variables DRYRUN, QUIET, NODRYRUN and INVALID of the test
+ *  run are not passed on; the caller sets them with 'vars'.
  *
  *  @param  {string} cwd    the directory of the empty project
- *  @param  {string} target the target of check_outdated
+ *  @param  {string} [target] the target of check_outdated; without it, all targets run
  *  @param  {Object<string, string>} [vars] environment variables for the run
  *  @returns {{status: number, output: string}} exit code and the output
  */
@@ -110,8 +124,10 @@ function runGrunt( cwd, target, vars = { }) {
   const env = { ...process.env };
   delete env.DRYRUN;
   delete env.QUIET;
+  delete env.NODRYRUN;
+  delete env.INVALID;
   Object.assign( env, vars );
-  const result = spawnSync( process.execPath, [ "run.js", `check_outdated:${ target }` ],
+  const result = spawnSync( process.execPath, [ "run.js", target ? `check_outdated:${ target }` : "check_outdated" ],
                             { cwd, env, encoding: "utf8" });
   return { status: result.status, output: `${ result.stdout }${ result.stderr }` };
 }
@@ -148,25 +164,29 @@ for ( const [ stage, expected ] of Object.entries( STAGES )) {
 
     // the README example 'DRYRUN=true grunt check_outdated': the dry run
     // shows the check-outdated of the empty project and the flags of the
-    // usage example
-    it( "Target 'always' with DRYRUN=true should only print the command line (#152, #156)", () => {
-      const result = runGrunt( cwd, "always", { DRYRUN: "true" });
+    // usage example (target 'always'); the targets are 'always', 'quiet' and
+    // 'dryrun'
+    it( "'DRYRUN=true grunt check_outdated' should only print the command lines of all targets (#152, #156, #272)", () => {
+      const result = runGrunt( cwd, undefined, { DRYRUN: "true" });
       expect( result.status ).to.be( 0 );
+      expect( count( result.output, "Will execute" )).to.be( 3 );
       expect( result.output ).to.contain( `${ WILLEXECUTE }${ process.execPath } ${ command } ` +
                                           "--ignore-packages webpack --columns name,current,wanted,latest" );
       expect( result.output ).not.to.contain( UPTODATE );
     });
 
     // the README example 'DRYRUN= grunt check_outdated': an environment that
-    // sets DRYRUN for another tool empties it for the Grunt run
-    it( "Target 'always' with DRYRUN=\"\" should run check-outdated (#152, #156)", () => {
-      const result = runGrunt( cwd, "always", { DRYRUN: "" });
+    // sets DRYRUN for another tool empties it for the Grunt run; only the
+    // target 'dryrun' does not run check-outdated
+    it( "'DRYRUN= grunt check_outdated' should run check-outdated for 'always' and 'quiet' (#152, #156, #272)", () => {
+      const result = runGrunt( cwd, undefined, { DRYRUN: "" });
       expect( result.status ).to.be( 0 );
-      expect( result.output ).to.contain( UPTODATE );
+      expect( count( result.output, UPTODATE       )).to.be( 2 );
+      expect( count( result.output, "Will execute" )).to.be( 1 );
     });
 
-    it( "Target 'nodryrun' (README, dry run) with DRYRUN=true should run check-outdated (#152, #156)", () => {
-      const result = runGrunt( cwd, "nodryrun", { DRYRUN: "true" });
+    it( "Target 'always' with 'dryrun: false' (README, dry run) and DRYRUN=true should run check-outdated (#152, #156)", () => {
+      const result = runGrunt( cwd, "always", { NODRYRUN: "true", DRYRUN: "true" });
       expect( result.status ).to.be( 0 );
       expect( result.output ).to.contain( UPTODATE );
       expect( result.output ).not.to.contain( WILLEXECUTE );
@@ -195,7 +215,7 @@ for ( const [ stage, expected ] of Object.entries( STAGES )) {
     // the targets that must fail check the message as well: a task can also
     // fail for a reason that nobody expected
     it( "Target 'invalid' (option checkoutdated.depth: \"deep\") should fail with the reason (#152)", () => {
-      const result = runGrunt( cwd, "invalid" );
+      const result = runGrunt( cwd, "invalid", { INVALID: "true" });
       expect( result.status ).not.to.be( 0 );
       expect( result.output ).to.contain( "Invalid value for option 'checkoutdated.depth': " +
                                           "expected a non-negative integer or false, got 'deep'" );

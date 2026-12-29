@@ -92,7 +92,9 @@ dependencies, so check-outdated reports them as up to date:
 - a dry run by the option `dryrun`;
 - a target with an invalid option and a target that does not exist.
 
-The targets that must fail also check the message. The CI and the release
+The targets that must fail also check the message. The copies of the README
+examples are in `src/test/templates/package/`; `npx grunt test` compares them
+with the README (`src/test/lib/10.02.readme.spec.js`). The CI and the release
 workflow run `test_package` after the build; a release publishes exactly
 the tested `.tgz`. The CI skips all tests if a change cannot affect them (see
 [design decisions](design-decisions.md#the-ci-skips-the-tests-if-a-change-cannot-affect-them)).
@@ -111,6 +113,8 @@ above; the files are not renamed:
 - `09.00`: the entry module `src/lib/index.js`;
 - `10.00` and `10.01`: the entry point of the plugin,
   `src/tasks/tasks.js`; `10.01` runs it end to end through Grunt;
+- `10.02`: compares the code examples of the README with their tested
+  copies;
 - `90.01`: the packed plugin, in `src/test/package/`; it runs only with
   `npx grunt test_package`.
 
