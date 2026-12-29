@@ -14,6 +14,7 @@
  *//*
  *  Issues:
  *  - #272 test: compare the README examples with their tested copies
+ *  - #274 test: check the commands in code elements of the README
  *
  *  © 2026, db-developer.
  *  Licensed under the MIT license.
@@ -38,14 +39,19 @@ const COPYFILES  = [ "src/test/templates/package/check_outdated.js",
 
 /** The blocks without a tested copy; each entry has to match exactly one block. */
 const EXCEPTIONS = [
+  { language: "<code>", code: "npm install grunt-check-outdated --save-dev", reason: "installation" },
+  { language: "<code>", code: "grunt check_outdated", reason: "src/test/package/90.01.package.spec.js runs the task for all targets" },
   { language: "bash", code: "DRYRUN=true grunt check_outdated", reason: "src/test/package/90.01.package.spec.js runs the same command" },
   { language: "bash", code: "DRYRUN= grunt check_outdated",     reason: "src/test/package/90.01.package.spec.js runs the same command" }
 ];
 
-/** Returns the fenced code blocks of a Markdown text, each with its language, its code and its line. */
+/**
+ *  Returns the fenced code blocks of a Markdown text, and the lines that consist of one <code> element
+ *  (language "<code>"), each with its language, its code and its line.
+ */
 function getBlocks( markdown ) {
-  return [ ...markdown.matchAll( /^[ \t]*(`{3,}|~{3,})[ \t]*([^\s`]*)[^\n`]*\n([\s\S]*?)^[ \t]*\1[`~]*[ \t]*$/gm )]
-         .map(( match ) => ({ language: match[ 2 ], code: match[ 3 ],
+  return [ ...markdown.matchAll( /^[ \t]*(`{3,}|~{3,})[ \t]*([^\s`]*)[^\n`]*\n([\s\S]*?)^[ \t]*\1[`~]*[ \t]*$|^[ \t]*<code>((?:(?!<\/?code>).)*)<\/code>[ \t]*$/gm )]
+         .map(( match ) => ({ language: match[ 2 ] ?? "<code>", code: match[ 3 ] ?? match[ 4 ],
                               line:     markdown.slice( 0, match.index ).split( "\n" ).length }));
 }
 
@@ -80,7 +86,7 @@ describe( "10.02.readme.spec.js", () => {
   describe( "Testing the code blocks of the README (#272)", () => {
     it( "should find examples, and every line with a fence belongs to a block", () => {
         expect( examples ).not.to.be.empty();
-        expect( README.match( /^.*(```|~~~).*$/gm )).to.have.length( 2 * getBlocks( README ).length );
+        expect( README.match( /^.*(```|~~~).*$/gm )).to.have.length( 2 * getBlocks( README ).filter(({ language }) => language !== "<code>" ).length );
     });
     it( "should find a tested copy or an exception for every block", () => {
         expect( findProblems( README, copies, EXCEPTIONS )).to.eql([ ]);
@@ -116,11 +122,16 @@ describe( "10.02.readme.spec.js", () => {
       [ "without a language",                   "text\n\n```\nunknown\n```\n",                    "README.md:3 ()"           ],
       [ "with a space before the language",     "``` javascript\nunknown\n```\n",                 "README.md:1 (javascript)" ],
       [ "in a list, with CRLF as line endings", "- item\r\n\r\n  ```js\r\n  unknown\r\n  ```\r\n", "README.md:3 (js)"         ],
-      [ "with tildes as fence",                 "~~~js\nunknown\n~~~\n",                          "README.md:1 (js)"         ]
+      [ "with tildes as fence",                 "~~~js\nunknown\n~~~\n",                          "README.md:1 (js)"         ],
+      [ "as a line with a code element",        "text\r\n\r\n<code>unknown</code>  \r\n",         "README.md:3 (<code>)"     ]
     ].forEach(([ title, markdown, place ]) => {
       it( `should report an unknown block ${ title }`, () => {
           expect( findProblems( markdown, copies, [ ])).to.eql([ `${ place } differs from its tested copy` ]);
       });
+    });
+    it( "should ignore code elements within a text, and those in a code block (#274)", () => {
+        expect( getBlocks( "a <code>b</code>\n<code>c</code>, <code>d</code>\n" )).to.eql([ ]);
+        expect( getBlocks( "```html\n<code>e</code>\n```\n" )).to.eql([{ language: "html", code: "<code>e</code>\n", line: 1 }]);
     });
     it( "should accept an exception that matches exactly one block", () => {
         expect( findProblems( block, [ ], [ exception ])).to.eql([ ]);
