@@ -81,7 +81,10 @@ The following examples assume that the package
 [load-grunt-config-files](https://www.npmjs.com/package/load-grunt-config-files)
 is used. It loads a folder with one configuration file per task, for example
 `grunt/check_outdated.js`. It does not load plugins: load this plugin in your
-`Gruntfile.js`, see [getting started](#getting-started).
+`Gruntfile.js` with `grunt.loadNpmTasks()`, see
+[getting started](#getting-started), or load all Grunt plugins of your project
+with one call of
+[load-grunt-plugin-tasks](https://www.npmjs.com/package/load-grunt-plugin-tasks).
 Alternatively, the code can of course be integrated into the 'Gruntfile.js' file.  
 
 For a better understanding of 'checkoutdated' options, pls. visit
