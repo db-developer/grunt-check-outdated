@@ -1,6 +1,6 @@
 # Changelog
 
-[\[BOTTOM\]](#004---2021-07-26) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
+[\[BOTTOM\]](#004---2021-07-26) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 
 This file records every change that affects users of the package, including changes to what its documentation says. Changes to files that only concern the repository, updates of devDependencies and pure revisions of the documentation (typos, style, rewording) are not recorded. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with the deviations listed in [docs/design-decisions.md](docs/design-decisions.md); versions follow [Semantic Versioning](https://semver.org/).
 
@@ -38,6 +38,8 @@ This file records every change that affects users of the package, including chan
   `load-grunt-config`, which is no longer maintained (#278)
 - The README names `load-grunt-plugin-tasks` as the way to load all Grunt
   plugins of a project with one call (#280)
+- `README.md`, `AI.md` and `CHANGELOG.md` no longer link to `AGENTS.md`, which
+  is no longer part of the repository (#292)
 
 ## [4.0.1] - 2026-12-28
 
@@ -345,6 +347,6 @@ Update to "stable" major version without breaking changes.
 - README.md set link to docs/changelog.md
 - package.json set to <https://www.slashlib.org/?page_id=429>
 
-[\[TOP\]](#changelog) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
+[\[TOP\]](#changelog) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true }, "template-version": "2026-12-17 21:44" } -->

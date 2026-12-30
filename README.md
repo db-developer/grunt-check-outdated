@@ -11,7 +11,7 @@ This plugin is a grunt wrapper for [check-outdated](https://www.npmjs.com/packag
 [![codecov](https://codecov.io/gh/db-developer/grunt-check-outdated/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/grunt-check-outdated)
 [![check-outdated](https://img.shields.io/npm/dependency-version/grunt-check-outdated/peer/check-outdated?color=E67E22)](https://www.npmjs.com/package/check-outdated)
 
-[\[BOTTOM\]](#versioning) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
+[\[BOTTOM\]](#versioning) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
 ## content ##
 
@@ -334,6 +334,6 @@ part of the public interface, a minor release marks it as deprecated, in
 this README and in the section "Deprecated" of the [CHANGELOG](CHANGELOG.md).
 Issues for a breaking change carry the label `breaking`.
 
-[\[TOP\]](#grunt-check-outdated) • [\[AGENTS\]](AGENTS.md) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
+[\[TOP\]](#grunt-check-outdated) • [\[AI\]](AI.md) • [\[API\]](docs/api.index.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
 <!-- markdownlint-configure-file { "MD033": { "allowed_elements": [ "code" ] } } -->
